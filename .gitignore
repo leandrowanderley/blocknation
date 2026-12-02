@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Segredos (chave privada, URL do RPC). O .env.example pode ir para o repo.
+.env
+.env.*
+!.env.example
+
+# Gerados pelo Hardhat (recriados no compile/test)
+artifacts/
+cache/
+coverage/
+coverage.json
+typechain-types/
+
+# Hardhat Ignition: deploys da rede local (chainId 31337) nao interessam ao grupo
+ignition/deployments/chain-31337/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+*.log
