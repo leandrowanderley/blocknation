@@ -38,7 +38,7 @@ export function MinhaConta({ aoSelecionarLote }: { aoSelecionarLote: (tokenId: n
       <h2>Minha conta</h2>
 
       <h3>Saldo a sacar</h3>
-      <p>{aSacar === null ? "..." : formatarEth(aSacar)}</p>
+      <p>{aSacar === null ? "Carregando..." : formatarEth(aSacar)}</p>
       <p>Vem das bandeiras conquistadas de você e das vendas dos seus NFTs.</p>
       <div className="acoes">
         <AcaoCarteira>

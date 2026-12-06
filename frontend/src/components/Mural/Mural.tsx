@@ -32,7 +32,7 @@ function posicao(evento: PointerEvent<HTMLCanvasElement>) {
 }
 
 export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote }: Props) {
-  const { lotes } = useWeb3();
+  const { lotes, jogo, erroLeitura } = useWeb3();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
   const [arraste, setArraste] = useState<{ inicio: Celula; fim: Celula } | null>(null);
@@ -117,7 +117,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
             Célula livre ({celula.x}, {celula.y}) · arraste para selecionar uma área
           </>
         ) : (
-          <>{lotes.length} lotes no mural</>
+          <>{jogo ? `${lotes.length} lotes no mural` : erroLeitura ? "Sem conexão com o contrato." : "Carregando o mural..."}</>
         )}
       </p>
     </section>
