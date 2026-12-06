@@ -30,3 +30,16 @@ export function previaMint(
   const imposto = emHegemonia(faccao, placar, totalOcupado);
   return { base, total: imposto ? base + base / 2n : base, imposto };
 }
+
+export function previaConquista(
+  precoBandeira: bigint,
+  novaFaccao: number,
+  placar: readonly bigint[],
+  totalOcupado: bigint,
+): { base: bigint; total: bigint; imposto: boolean; detentor: bigint; tesouro: bigint } {
+  const base = (precoBandeira * 120n) / 100n;
+  const imposto = emHegemonia(novaFaccao, placar, totalOcupado);
+  const total = imposto ? base + base / 2n : base;
+  const detentor = (base * 90n) / 100n;
+  return { base, total, imposto, detentor, tesouro: total - detentor };
+}
