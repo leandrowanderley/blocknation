@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from "react";
+import { EventLog } from "ethers";
+import { DEPLOY } from "../config";
+import { descreverEvento, type DescricaoEvento } from "../lib/feed";
+import { contratoLeitura, provedorLeitura } from "../web3/leitura";
+
+export type ItemFeed = DescricaoEvento & { id: string; bloco: number; hora: number; hash: string };
+
+const INTERVALO_MS = 4000;
+const MAX_ITENS = 100;
+const BLOCOS_POR_CONSULTA = 1000;
+
+async function lerEventos(de: number, ate: number): Promise<ItemFeed[]> {
+  const itens: ItemFeed[] = [];
+  const horas = new Map<number, number>();
+  for (let inicio = de; inicio <= ate; inicio += BLOCOS_POR_CONSULTA) {
+    const fim = Math.min(ate, inicio + BLOCOS_POR_CONSULTA - 1);
+    const logs = await contratoLeitura!.queryFilter("*", inicio, fim);
+    for (const log of logs) {
+      if (!(log instanceof EventLog)) continue;
+      const args = Object.fromEntries(log.fragment.inputs.map((input, i) => [input.name, log.args[i]]));
+      const descricao = descreverEvento(log.eventName, args);
+      if (!descricao) continue;
+      if (!horas.has(log.blockNumber)) {
+        horas.set(log.blockNumber, (await provedorLeitura.getBlock(log.blockNumber))?.timestamp ?? 0);
+      }
+      itens.push({
+        ...descricao,
+        id: `${log.blockNumber}-${log.index}`,
+        bloco: log.blockNumber,
+        hora: horas.get(log.blockNumber)!,
+        hash: log.transactionHash,
+      });
+    }
+  }
+  return itens;
+}
+
+export function useFeed(): ItemFeed[] {
+  const [itens, setItens] = useState<ItemFeed[]>([]);
+  const ultimo = useRef<{ numero: number; hash: string } | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    let id: ReturnType<typeof setTimeout>;
+
+    const ciclo = async () => {
+      try {
+        if (contratoLeitura && DEPLOY) {
+          if (ultimo.current) {
+            const visto = await provedorLeitura.getBlock(ultimo.current.numero);
+            if (visto?.hash !== ultimo.current.hash) {
+              ultimo.current = null;
+              setItens([]);
+            }
+          }
+          const atual = await provedorLeitura.getBlock("latest");
+          const de = ultimo.current ? ultimo.current.numero + 1 : (DEPLOY.bloco ?? 0);
+          if (atual && atual.hash && atual.number >= de) {
+            const novos = await lerEventos(de, atual.number);
+            ultimo.current = { numero: atual.number, hash: atual.hash };
+            if (ativo && novos.length > 0) setItens((antigos) => [...novos.reverse(), ...antigos].slice(0, MAX_ITENS));
+          }
+        }
+      } catch {
+        ultimo.current = null;
+        if (ativo) setItens([]);
+      }
+      if (ativo) id = setTimeout(ciclo, INTERVALO_MS);
+    };
+
+    id = setTimeout(ciclo, 0);
+    return () => {
+      ativo = false;
+      clearTimeout(id);
+    };
+  }, []);
+
+  return itens;
+}

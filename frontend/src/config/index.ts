@@ -27,3 +27,12 @@ const deploys = import.meta.glob<Deploy>("../contracts/*.json", { eager: true, i
 
 export const DEPLOY: Deploy | null =
   Object.values(deploys).find((d) => d.chainId === CHAIN_ID) ?? null;
+
+const EXPLORADORES: Record<number, string> = {
+  11155111: "https://sepolia.etherscan.io",
+};
+
+export function linkTransacao(hash: string): string | null {
+  const base = EXPLORADORES[CHAIN_ID];
+  return base ? `${base}/tx/${hash}` : null;
+}
