@@ -27,3 +27,6 @@ desktop.ini
 # Deploys locais (o endereco muda toda vez que o "npx hardhat node" reinicia)
 deployments/hardhat.json
 deployments/localhost.json
+
+# ABI e endereco copiados para o frontend pelo scripts/exportar-abi.js
+frontend/src/contracts/
