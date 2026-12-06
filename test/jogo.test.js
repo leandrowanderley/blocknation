@@ -296,10 +296,30 @@ describe("PixelWarDomination: o resto do jogo", function () {
       await atacante.conquistar(1, AZUL, { value: t1 });
       const [, t2] = await jogo.precoConquista(1, VERDE);
       await jogo.connect(bob).conquistarBandeira(1, VERDE, { value: t2 });
-      expect(await jogo.saquesPendentes(await atacante.getAddress())).to.be.greaterThan(0n);
+      const endAtacante = await atacante.getAddress();
+      const devido = await jogo.saquesPendentes(endAtacante);
+      expect(devido).to.be.greaterThan(0n);
+      const tesouro = await jogo.saldoTesouro();
 
-      // no receive() ele chama sacarRecompensas de novo: a reentrada reverte, o envio falha
-      await expect(atacante.sacar()).to.be.revertedWithCustomError(jogo, "FalhaNoEnvio");
+      // no receive() ele tenta sacar de novo UMA vez: a reentrada e recusada (nonReentrant e saldo ja
+      // zerado), mas o primeiro saque termina normalmente e ele recebe exatamente o que tinha
+      await expect(atacante.sacar()).to.changeEtherBalances([atacante, jogo], [devido, -devido]);
+      expect(await atacante.entradas()).to.equal(1n);          // o receive rodou uma vez so
+      expect(await atacante.reentradaFalhou()).to.equal(true);  // a segunda retirada foi recusada
+      expect(await jogo.saquesPendentes(endAtacante)).to.equal(0n);
+      expect(await jogo.saldoTesouro()).to.equal(tesouro);      // nada saiu do tesouro
+    });
+
+    it("o atacante do teste acima rouba de verdade um saque vulneravel (prova que o teste nao passa por acaso)", async function () {
+      const [, alice] = await ethers.getSigners();
+      const banco = await ethers.deployContract("BancoVulneravel");
+      const atacante = await ethers.deployContract("AtacanteSaqueDuplo", [await banco.getAddress()]);
+      await banco.depositarPara(alice.address, { value: ethers.parseEther("1") }); // dinheiro de outra pessoa
+      await atacante.conquistar(1, 2, { value: ethers.parseEther("0.1") });      // saldo do atacante: 0,1
+
+      // o mesmo atacante, contra um saque que envia antes de zerar: leva 0,2 em vez de 0,1
+      await expect(atacante.sacar()).to.changeEtherBalance(atacante, ethers.parseEther("0.2"));
+      expect(await atacante.reentradaFalhou()).to.equal(false);
     });
   });
 
@@ -442,7 +462,10 @@ describe("PixelWarDomination: o resto do jogo", function () {
       const { jogo, alice } = await loadFixture(deployFixture);
       const [, total] = await jogo.precoMint(0, 0, 10, 10, VERMELHA);
       const tx = await jogo.connect(alice).mintarLote(0, 0, 10, 10, VERMELHA, IMG, LINK, { value: total });
-      console.log("      gas do mint 10x10:", (await tx.wait()).gasUsed.toString());
+      const gas = (await tx.wait()).gasUsed;
+      console.log("      gas do mint 10x10:", gas.toString());
+      // o maior lote possivel precisa caber com folga num bloco (30 milhoes de gas no no local e na Sepolia)
+      expect(gas).to.be.lessThan(5_000_000n);
     });
   });
 });
