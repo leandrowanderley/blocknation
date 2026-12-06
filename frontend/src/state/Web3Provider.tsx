@@ -35,6 +35,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const [conta, setConta] = useState<string | null>(null);
   const [chainCarteira, setChainCarteira] = useState<number | null>(null);
   const [saldo, setSaldo] = useState<bigint | null>(null);
+  const [aSacar, setASacar] = useState<bigint | null>(null);
   const [jogo, setJogo] = useState<EstadoJogo | null>(null);
   const [lotes, setLotes] = useState<Lote[]>([]);
   const ultimoBloco = useRef<number | null>(null);
@@ -49,13 +50,15 @@ export function Web3Provider({ children }: { children: ReactNode }) {
       setJogo(null);
       setLotes([]);
       setSaldo(null);
+      setASacar(null);
       ultimoBloco.current = null;
       return;
     }
     try {
-      const [estado, saldoConta, bloco] = await Promise.all([
+      const [estado, saldoConta, pendente, bloco] = await Promise.all([
         lerEstado(contratoLeitura),
         conta ? provedorLeitura.getBalance(conta) : Promise.resolve(null),
+        conta ? (contratoLeitura.saquesPendentes(conta) as Promise<bigint>) : Promise.resolve(null),
         provedorLeitura.getBlockNumber(),
       ]);
       if (bloco !== ultimoBloco.current) {
@@ -64,6 +67,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
       }
       setJogo(estado);
       setSaldo(saldoConta);
+      setASacar(pendente);
       setErroLeitura(null);
     } catch (erro) {
       setErroLeitura(`Falha ao ler o contrato: ${erro instanceof Error ? erro.message : String(erro)}`);
@@ -134,6 +138,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     chainCarteira,
     redeCorreta: chainCarteira === CHAIN_ID,
     saldo,
+    aSacar,
     jogo,
     lotes,
     erroLeitura,
