@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { JsonRpcSigner } from "ethers";
 import type { Carteira } from "../web3/carteira";
-import type { EstadoJogo } from "../web3/leitura";
+import type { EstadoJogo, Lote } from "../web3/leitura";
 
 export type Web3 = {
   carteira: Carteira | null;
@@ -10,6 +10,7 @@ export type Web3 = {
   redeCorreta: boolean;
   saldo: bigint | null;
   jogo: EstadoJogo | null;
+  lotes: Lote[];
   erroLeitura: string | null;
   erroCarteira: string | null;
   conectando: boolean;

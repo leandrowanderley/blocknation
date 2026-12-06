@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getAddress } from "ethers";
 import { CHAIN_ID } from "../config";
 import { codigoErro, encontrarCarteira, obterSigner, trocarParaRedeDoJogo } from "../web3/carteira";
-import { contratoLeitura, lerEstado, problemaDeLeitura, provedorLeitura, type EstadoJogo } from "../web3/leitura";
+import {
+  contratoLeitura,
+  lerEstado,
+  lerLotes,
+  problemaDeLeitura,
+  provedorLeitura,
+  type EstadoJogo,
+  type Lote,
+} from "../web3/leitura";
 import { Web3Context, type Web3 } from "./useWeb3";
 
 const INTERVALO_MS = 4000;
@@ -28,6 +36,8 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const [chainCarteira, setChainCarteira] = useState<number | null>(null);
   const [saldo, setSaldo] = useState<bigint | null>(null);
   const [jogo, setJogo] = useState<EstadoJogo | null>(null);
+  const [lotes, setLotes] = useState<Lote[]>([]);
+  const ultimoBloco = useRef<number | null>(null);
   const [erroLeitura, setErroLeitura] = useState<string | null>(null);
   const [erroCarteira, setErroCarteira] = useState<string | null>(null);
   const [conectando, setConectando] = useState(false);
@@ -37,14 +47,21 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     if (problema || !contratoLeitura) {
       setErroLeitura(problema);
       setJogo(null);
+      setLotes([]);
       setSaldo(null);
+      ultimoBloco.current = null;
       return;
     }
     try {
-      const [estado, saldoConta] = await Promise.all([
+      const [estado, saldoConta, bloco] = await Promise.all([
         lerEstado(contratoLeitura),
         conta ? provedorLeitura.getBalance(conta) : Promise.resolve(null),
+        provedorLeitura.getBlockNumber(),
       ]);
+      if (bloco !== ultimoBloco.current) {
+        setLotes(await lerLotes(contratoLeitura));
+        ultimoBloco.current = bloco;
+      }
       setJogo(estado);
       setSaldo(saldoConta);
       setErroLeitura(null);
@@ -118,6 +135,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     redeCorreta: chainCarteira === CHAIN_ID,
     saldo,
     jogo,
+    lotes,
     erroLeitura,
     erroCarteira,
     conectando,
