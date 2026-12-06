@@ -122,3 +122,16 @@ fieldset label {
   left: 50%;
   border-left: 2px dashed;
 }
+
+.feed {
+  list-style: none;
+  padding: 0;
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.feed li {
+  border-left: 4px solid transparent;
+  padding-left: 0.5rem;
+  margin-bottom: 0.5rem;
+}

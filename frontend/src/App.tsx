@@ -42,7 +42,7 @@ export default function App() {
             aoSelecionar={selecionarArea}
             aoSelecionarLote={selecionarLote}
           />
-          <Feed />
+          <Feed aoSelecionarLote={selecionarLote} />
           <ComoFunciona />
         </div>
         <aside>
