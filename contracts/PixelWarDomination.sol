@@ -155,6 +155,7 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         view
         returns (uint256 base, uint256 total)
     {
+        _validarRetangulo(x, y, w, h, faccao); // sem isso, um retangulo fora do mapa "vazava" para outra zona
         for (uint8 dy = 0; dy < h; dy++) {
             for (uint8 dx = 0; dx < w; dx++) {
                 base += (PRECO_BASE_CELULA * multZona[_zona(x + dx, y + dy)]) / 10000;
@@ -173,10 +174,7 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         string calldata linkUrl
     ) external payable nonReentrant returns (uint256 tokenId) {
         // 1. Checks: tudo o que pode falhar antes de gravar qualquer coisa
-        if (w == 0 || h == 0 || w > LADO_MAXIMO || h > LADO_MAXIMO) revert TamanhoInvalido();
-        // uint16 evita que x + w estoure o limite de 255 do uint8
-        if (uint16(x) + w > GRID_SIZE || uint16(y) + h > GRID_SIZE) revert ForaDoGrid();
-        if (faccao == Faccao.Nenhuma) revert FaccaoInvalida();
+        _validarRetangulo(x, y, w, h, faccao);
         _validarArte(imageURI, linkUrl);
 
         // 2. Effects: gravacoes no storage
@@ -206,9 +204,10 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         }
         saldoTesouro += msg.value; // todo o valor do mint vai para o projeto
 
+        emit LoteMintado(tokenId, msg.sender, x, y, w, h, faccao);
+
         // 3. Interactions: por ultimo, porque _safeMint pode chamar o contrato de destino
         _safeMint(msg.sender, tokenId);
-        emit LoteMintado(tokenId, msg.sender, x, y, w, h, faccao);
     }
 
     // =====================================================================
@@ -216,6 +215,9 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
     // =====================================================================
 
     function precoConquista(uint256 tokenId, Faccao novaFaccao) public view returns (uint256 base, uint256 total) {
+        _requireOwned(tokenId); // lote inexistente (inclusive o id 0) reverte com ERC721NonexistentToken
+        Faccao atual = lotes[tokenId].faccaoDominante;
+        if (novaFaccao == Faccao.Nenhuma || novaFaccao == atual) revert FaccaoInvalida();
         base = (lotes[tokenId].precoAtualBandeira * 120) / 100; // multiplica antes de dividir: menos arredondamento
         total = base + _impostoHegemonia(novaFaccao, base);
     }
@@ -223,15 +225,13 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
     /// @notice Qualquer carteira pode conquistar, inclusive o dono do NFT ou o detentor atual,
     ///         desde que troque a faccao.
     function conquistarBandeira(uint256 tokenId, Faccao novaFaccao) external payable nonReentrant {
-        // Checks
-        _requireOwned(tokenId); // lote inexistente (inclusive o id 0) reverte com ERC721NonexistentToken
-        Lote storage lote = lotes[tokenId];
-        Faccao faccaoAnterior = lote.faccaoDominante;
-        if (novaFaccao == Faccao.Nenhuma || novaFaccao == faccaoAnterior) revert FaccaoInvalida();
-
+        // Checks. precoConquista ja recusa lote inexistente (ERC721NonexistentToken) e
+        // faccao Nenhuma ou igual a atual (FaccaoInvalida).
         // base = preco da bandeira x 1,2 (sem imposto); total = base + imposto de hegemonia
         (uint256 base, uint256 total) = precoConquista(tokenId, novaFaccao);
         if (msg.value != total) revert ValorIncorreto(total, msg.value);
+        Lote storage lote = lotes[tokenId];
+        Faccao faccaoAnterior = lote.faccaoDominante;
 
         // Effects. Pull payment: nao envia ETH aqui, so anota quanto cada um tem a receber.
         uint256 parteDefensor = (base * 90) / 100;   // 90% do preco SEM imposto
@@ -262,9 +262,9 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
     }
 
     function comprarLoteNFT(uint256 tokenId) external payable nonReentrant {
+        address vendedor = ownerOf(tokenId); // lote inexistente reverte com ERC721NonexistentToken
         uint256 preco = lotes[tokenId].precoVendaNFT;
         if (preco == 0) revert NaoEstaAVenda();
-        address vendedor = ownerOf(tokenId);
         if (vendedor == msg.sender) revert CompraPropria(); // pagaria 5% ao tesouro para nada
         if (msg.value != preco) revert ValorIncorreto(preco, msg.value);
 
@@ -272,9 +272,12 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         saquesPendentes[vendedor] += parteVendedor;
         saldoTesouro += preco - parteVendedor;
 
-        // _transfer pula a checagem de aprovacao: o contrato esta autorizado pela propria regra de venda
-        _transfer(vendedor, msg.sender, tokenId); // _update (abaixo) zera precoVendaNFT
         emit LoteVendido(tokenId, vendedor, msg.sender, preco);
+
+        // Interaction por ultimo. _safeTransfer pula a checagem de aprovacao (o contrato esta autorizado
+        // pela propria regra de venda) e, como o _safeMint, recusa um contrato comprador que nao sabe
+        // receber NFT (ERC721InvalidReceiver): senao o lote ficaria preso nele. _update zera precoVendaNFT.
+        _safeTransfer(vendedor, msg.sender, tokenId);
     }
 
     function atualizarArte(uint256 tokenId, string calldata imageURI, string calldata linkUrl) external {
@@ -303,14 +306,20 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         uint256 valor = saldoTesouro;
         if (valor == 0) revert NadaASacar();
         saldoTesouro = 0;
-        (bool ok, ) = payable(owner()).call{value: valor}("");
+        address dono = owner(); // lido antes do envio: o evento registra quem de fato recebeu
+        (bool ok, ) = payable(dono).call{value: valor}("");
         if (!ok) revert FalhaNoEnvio();
-        emit Saque(owner(), valor);
+        emit Saque(dono, valor);
     }
 
     // =====================================================================
     // Preco por zona (cliques contados fora da blockchain; o operador atua como oraculo)
     // =====================================================================
+
+    /// @notice Desligada: sem dono, o tesouro e a troca de operador ficariam travados para sempre.
+    function renounceOwnership() public pure override {
+        revert NaoAutorizado();
+    }
 
     /// @notice O dono escolhe a carteira operadora (a do job). address(0) desliga o job:
     ///         ninguem assina como o endereco zero, entao ninguem muda precos ate o dono religar.
@@ -492,6 +501,13 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
     /// @dev imageURI: ate 256 bytes. linkUrl: ate 100 bytes, comeca com https:// e sem espaco
     ///      (impede um "javascript:" no botao "Visitar site"). Imagem vazia e aceita: o front
     ///      mostra um substituto com o numero do lote.
+    function _validarRetangulo(uint8 x, uint8 y, uint8 w, uint8 h, Faccao faccao) internal pure {
+        if (w == 0 || h == 0 || w > LADO_MAXIMO || h > LADO_MAXIMO) revert TamanhoInvalido();
+        // uint16 evita que x + w estoure o limite de 255 do uint8
+        if (uint16(x) + w > GRID_SIZE || uint16(y) + h > GRID_SIZE) revert ForaDoGrid();
+        if (faccao == Faccao.Nenhuma) revert FaccaoInvalida();
+    }
+
     function _validarArte(string calldata imageURI, string calldata linkUrl) internal pure {
         _validarTexto(bytes(imageURI), MAX_BYTES_IMAGEM, false);
 
