@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { celulaNoPonto, encaixar, GRID, mapaDeCelulas } from "./mural";
+import {
+  celulaNoPonto,
+  encaixar,
+  GRID,
+  limitarAoGrid,
+  limitarArraste,
+  mapaDeCelulas,
+  primeiraOcupada,
+  retanguloEntre,
+} from "./mural";
 
 describe("mapaDeCelulas", () => {
   it("marca todas as células de cada lote e deixa o resto livre", () => {
@@ -50,5 +59,29 @@ describe("encaixar", () => {
 
   it("imagem sem tamanho conhecido ocupa a caixa", () => {
     expect(encaixar(0, 0, { x: 1, y: 2, w: 3, h: 4 })).toEqual({ x: 1, y: 2, w: 3, h: 4 });
+  });
+});
+
+describe("seleção por arraste", () => {
+  it("retângulo entre dois cantos em qualquer direção", () => {
+    expect(retanguloEntre({ x: 2, y: 3 }, { x: 5, y: 4 })).toEqual({ x: 2, y: 3, w: 4, h: 2 });
+    expect(retanguloEntre({ x: 5, y: 4 }, { x: 2, y: 3 })).toEqual({ x: 2, y: 3, w: 4, h: 2 });
+    expect(retanguloEntre({ x: 7, y: 7 }, { x: 7, y: 7 })).toEqual({ x: 7, y: 7, w: 1, h: 1 });
+  });
+
+  it("limita o lado a 10 células nas duas direções", () => {
+    expect(limitarArraste({ x: 0, y: 0 }, { x: 15, y: 3 })).toEqual({ x: 9, y: 3 });
+    expect(limitarArraste({ x: 19, y: 19 }, { x: 0, y: 12 })).toEqual({ x: 10, y: 12 });
+  });
+
+  it("mouse fora do mural fica na borda", () => {
+    expect(limitarAoGrid(-50, 700, 600)).toEqual({ x: 0, y: 19 });
+    expect(limitarAoGrid(45, 75, 600)).toEqual({ x: 1, y: 2 });
+  });
+
+  it("acha a primeira célula ocupada da área", () => {
+    const mapa = mapaDeCelulas([{ tokenId: 1, x: 3, y: 2, w: 2, h: 2 }]);
+    expect(primeiraOcupada({ x: 0, y: 0, w: 2, h: 2 }, mapa)).toBeNull();
+    expect(primeiraOcupada({ x: 2, y: 1, w: 3, h: 3 }, mapa)).toEqual({ x: 3, y: 2 });
   });
 });

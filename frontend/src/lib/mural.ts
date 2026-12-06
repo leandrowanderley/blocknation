@@ -31,3 +31,34 @@ export function encaixar(larguraImg: number, alturaImg: number, caixa: Retangulo
   const h = alturaImg * escala;
   return { x: caixa.x + (caixa.w - w) / 2, y: caixa.y + (caixa.h - h) / 2, w, h };
 }
+
+export type Celula = { x: number; y: number };
+
+export const LADO_MAXIMO = 10;
+
+export function limitarAoGrid(px: number, py: number, larguraTela: number): Celula {
+  const lado = larguraTela / GRID;
+  const limitar = (v: number) => Math.min(GRID - 1, Math.max(0, Math.floor(v / lado)));
+  return { x: limitar(px), y: limitar(py) };
+}
+
+export function limitarArraste(inicio: Celula, fim: Celula): Celula {
+  const limitar = (de: number, ate: number) =>
+    ate >= de ? Math.min(ate, de + LADO_MAXIMO - 1) : Math.max(ate, de - LADO_MAXIMO + 1);
+  return { x: limitar(inicio.x, fim.x), y: limitar(inicio.y, fim.y) };
+}
+
+export function retanguloEntre(a: Celula, b: Celula): Retangulo {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.abs(a.x - b.x) + 1, h: Math.abs(a.y - b.y) + 1 };
+}
+
+export function primeiraOcupada(area: Retangulo, mapa: readonly unknown[]): Celula | null {
+  for (let y = area.y; y < area.y + area.h; y++) {
+    for (let x = area.x; x < area.x + area.w; x++) {
+      if (mapa[y * GRID + x]) return { x, y };
+    }
+  }
+  return null;
+}
