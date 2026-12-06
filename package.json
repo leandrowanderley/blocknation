@@ -8,7 +8,8 @@
     "test:frontend": "npm --prefix frontend test",
     "dev": "npm --prefix frontend run dev",
     "node": "hardhat node",
-    "deploy:local": "hardhat run scripts/deploy.js --network localhost && node scripts/exportar-abi.js localhost"
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost && node scripts/exportar-abi.js localhost",
+    "seed:local": "hardhat run scripts/seed.js --network localhost"
   },
   "repository": {
     "type": "git",
