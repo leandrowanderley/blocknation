@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "hardhat test",
+    "test:frontend": "npm --prefix frontend test",
+    "dev": "npm --prefix frontend run dev",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost && node scripts/exportar-abi.js localhost"
   },
