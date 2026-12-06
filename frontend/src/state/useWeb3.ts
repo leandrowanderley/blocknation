@@ -9,6 +9,7 @@ export type Web3 = {
   chainCarteira: number | null;
   redeCorreta: boolean;
   saldo: bigint | null;
+  aSacar: bigint | null;
   jogo: EstadoJogo | null;
   lotes: Lote[];
   erroLeitura: string | null;

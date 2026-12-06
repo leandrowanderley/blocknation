@@ -18,7 +18,7 @@ export const contratoLeitura = DEPLOY
   ? new Contract(DEPLOY.endereco, DEPLOY.abi, provedorLeitura)
   : null;
 
-function temFuncao(contrato: Contract, nome: string): boolean {
+export function temFuncao(contrato: Contract, nome: string): boolean {
   return contrato.interface.getFunction(nome) !== null;
 }
 

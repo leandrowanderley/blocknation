@@ -48,7 +48,7 @@ export default function App() {
         <aside>
           <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
           <Placar />
-          <MinhaConta />
+          <MinhaConta aoSelecionarLote={selecionarLote} />
           <Administracao />
         </aside>
       </main>
