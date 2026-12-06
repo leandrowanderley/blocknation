@@ -6,7 +6,9 @@
   "scripts": {
     "test": "hardhat test",
     "test:frontend": "npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
     "dev": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend start",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost && node scripts/exportar-abi.js localhost",
     "seed:local": "hardhat run scripts/seed.js --network localhost"
