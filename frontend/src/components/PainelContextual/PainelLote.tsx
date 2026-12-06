@@ -1,12 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { LOTES_OCULTOS } from "../../config/ocultos";
 import { encurtarEndereco, formatarEth, nomeFaccao } from "../../lib/formatar";
-import { previaConquista } from "../../lib/precos";
-import { aguardar, useTransacao } from "../../state/useTransacao";
 import { useWeb3 } from "../../state/useWeb3";
 import { corFaccao } from "../../tema";
-import { AcaoCarteira } from "../comum/AcaoCarteira";
-import { Status } from "../comum/Status";
+import { CompraNFT } from "./CompraNFT";
+import { ConquistaBandeira } from "./ConquistaBandeira";
+import { EditarArte } from "./EditarArte";
+import { VendaNFT } from "./VendaNFT";
 
 type Props = {
   tokenId: number;
@@ -18,9 +18,8 @@ function mesmoEndereco(a: string | null, b: string) {
 }
 
 export function PainelLote({ tokenId, aoFechar }: Props) {
-  const { lotes, conta, jogo } = useWeb3();
-  const { enviando, status, enviar } = useTransacao();
-  const [escolha, setEscolha] = useState<number | null>(null);
+  const { lotes, conta } = useWeb3();
+  const [aviso, setAviso] = useState<string | null>(null);
 
   const lote = lotes.find((l) => l.tokenId === tokenId);
   if (!lote) {
@@ -32,23 +31,9 @@ export function PainelLote({ tokenId, aoFechar }: Props) {
     );
   }
 
-  const outras = [1, 2, 3].filter((f) => f !== lote.faccao);
-  const novaFaccao = escolha !== null && escolha !== lote.faccao ? escolha : outras[0];
-  const previa = jogo ? previaConquista(lote.precoBandeira, novaFaccao, jogo.placar, jogo.totalOcupado) : null;
   const oculto = LOTES_OCULTOS.includes(lote.tokenId);
   const linkSeguro = lote.linkUrl.startsWith("https://");
-
-  async function conquistar(evento: FormEvent) {
-    evento.preventDefault();
-    await enviar(async (contrato, avisar) => {
-      avisar("Conferindo o preço no contrato...");
-      const [, total]: [bigint, bigint] = await contrato.precoConquista(tokenId, novaFaccao);
-      avisar(`Confirme o pagamento de ${formatarEth(total)} na MetaMask.`);
-      const tx = await contrato.conquistarBandeira(tokenId, novaFaccao, { value: total });
-      await aguardar(tx, avisar);
-      return `A bandeira do lote #${tokenId} agora é da ${nomeFaccao(novaFaccao)}.`;
-    });
-  }
+  const souDono = mesmoEndereco(conta, lote.dono);
 
   return (
     <>
@@ -77,7 +62,7 @@ export function PainelLote({ tokenId, aoFechar }: Props) {
         <dt>Dono do NFT</dt>
         <dd title={lote.dono}>
           {encurtarEndereco(lote.dono)}
-          {mesmoEndereco(conta, lote.dono) && " (você)"}
+          {souDono && " (você)"}
         </dd>
         <dt>Detentor da bandeira</dt>
         <dd title={lote.detentor}>
@@ -100,37 +85,17 @@ export function PainelLote({ tokenId, aoFechar }: Props) {
         </dd>
       </dl>
 
-      <form onSubmit={conquistar}>
-        <fieldset disabled={enviando}>
-          <legend>Conquistar a bandeira</legend>
-          {outras.map((f) => (
-            <label key={f} style={{ color: corFaccao[f] }}>
-              <input type="radio" name="nova-faccao" checked={novaFaccao === f} onChange={() => setEscolha(f)} />{" "}
-              {nomeFaccao(f)}
-            </label>
-          ))}
-        </fieldset>
+      <ConquistaBandeira lote={lote} />
+      {aviso && <p className="sucesso">{aviso}</p>}
+      {souDono && <VendaNFT lote={lote} />}
+      {souDono && <EditarArte lote={lote} />}
+      {!souDono && lote.precoVenda > 0n && <CompraNFT lote={lote} aoComprar={setAviso} />}
 
-        {previa && (
-          <p>
-            Paga {formatarEth(previa.total)}
-            {previa.imposto && ` (${formatarEth(previa.base)} + 50% de imposto de hegemonia)`}. O detentor atual recebe{" "}
-            {formatarEth(previa.detentor)} e o tesouro, {formatarEth(previa.tesouro)}. O NFT continua com o dono.
-          </p>
-        )}
-
-        <div className="acoes">
-          <AcaoCarteira>
-            <button type="submit" disabled={enviando}>
-              {enviando ? "Conquistando..." : `Conquistar${previa ? ` por ${formatarEth(previa.total)}` : ""}`}
-            </button>
-          </AcaoCarteira>
-          <button type="button" onClick={aoFechar} disabled={enviando}>
-            Fechar
-          </button>
-        </div>
-        <Status status={status} />
-      </form>
+      <div className="acoes">
+        <button type="button" onClick={aoFechar}>
+          Fechar
+        </button>
+      </div>
     </>
   );
 }
