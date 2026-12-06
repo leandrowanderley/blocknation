@@ -73,3 +73,73 @@ export async function problemaDeLeitura(): Promise<string | null> {
   }
   return null;
 }
+
+export type Lote = {
+  tokenId: number;
+  dono: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  faccao: number;
+  detentor: string;
+  precoBandeira: bigint;
+  precoVenda: bigint;
+  imageURI: string;
+  linkUrl: string;
+};
+
+const TAMANHO_PAGINA = 50;
+
+type LoteBruto = {
+  x: bigint;
+  y: bigint;
+  w: bigint;
+  h: bigint;
+  faccaoDominante: bigint;
+  detentorBandeira: string;
+  precoAtualBandeira: bigint;
+  precoVendaNFT: bigint;
+  imageURI: string;
+  linkUrl: string;
+};
+
+function paraLote(bruto: LoteBruto, tokenId: bigint | number, dono: string): Lote {
+  return {
+    tokenId: Number(tokenId),
+    dono,
+    x: Number(bruto.x),
+    y: Number(bruto.y),
+    w: Number(bruto.w),
+    h: Number(bruto.h),
+    faccao: Number(bruto.faccaoDominante),
+    detentor: bruto.detentorBandeira,
+    precoBandeira: bruto.precoAtualBandeira,
+    precoVenda: bruto.precoVendaNFT,
+    imageURI: bruto.imageURI,
+    linkUrl: bruto.linkUrl,
+  };
+}
+
+export async function lerLotes(contrato: Contract): Promise<Lote[]> {
+  if (temFuncao(contrato, "getLotes")) {
+    const lotes: Lote[] = [];
+    for (let inicio = 1; ; inicio += TAMANHO_PAGINA) {
+      const pagina: (LoteBruto & { tokenId: bigint; dono: string })[] = await contrato.getLotes(
+        inicio,
+        TAMANHO_PAGINA,
+      );
+      lotes.push(...pagina.map((item) => paraLote(item, item.tokenId, item.dono)));
+      if (pagina.length < TAMANHO_PAGINA) return lotes;
+    }
+  }
+
+  const proximo = Number(await contrato.nextTokenId());
+  const ids = Array.from({ length: proximo - 1 }, (_, i) => i + 1);
+  return Promise.all(
+    ids.map(async (id) => {
+      const [bruto, dono] = await Promise.all([contrato.getLote(id), contrato.ownerOf(id)]);
+      return paraLote(bruto, id, dono);
+    }),
+  );
+}
