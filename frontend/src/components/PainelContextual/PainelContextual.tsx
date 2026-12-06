@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Retangulo } from "../../lib/mural";
+import { useWeb3 } from "../../state/useWeb3";
 import { FormularioMint } from "./FormularioMint";
 import { PainelLote } from "./PainelLote";
 
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function PainelContextual({ selecao, loteSelecionado, aoLimpar }: Props) {
+  const { conta } = useWeb3();
   const [sucesso, setSucesso] = useState<string | null>(null);
 
   let conteudo;
@@ -26,7 +28,7 @@ export function PainelContextual({ selecao, loteSelecionado, aoLimpar }: Props) 
       />
     );
   } else if (loteSelecionado !== null) {
-    conteudo = <PainelLote key={loteSelecionado} tokenId={loteSelecionado} aoFechar={aoLimpar} />;
+    conteudo = <PainelLote key={`${loteSelecionado}-${conta}`} tokenId={loteSelecionado} aoFechar={aoLimpar} />;
   } else {
     conteudo = (
       <>
