@@ -52,3 +52,36 @@ body {
 .mural-info {
   min-height: 1.5em;
 }
+
+.mural-canvas {
+  touch-action: none;
+}
+
+form label {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+form input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+fieldset label {
+  display: inline;
+  margin-right: 0.75rem;
+}
+
+.previa-imagem {
+  display: block;
+  max-width: 100%;
+  max-height: 6rem;
+  margin-top: 0.5rem;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
