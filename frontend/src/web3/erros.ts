@@ -36,6 +36,16 @@ function procurarDados(erro: unknown, profundidade = 0): string | null {
   return null;
 }
 
+function mensagensInternas(erro: unknown, profundidade = 0): string[] {
+  if (!erro || typeof erro !== "object" || profundidade > 5) return [];
+  const e = erro as Record<string, unknown>;
+  const proprias = typeof e.message === "string" ? [e.message] : [];
+  return [
+    ...proprias,
+    ...["error", "info", "cause", "data", "payload"].flatMap((chave) => mensagensInternas(e[chave], profundidade + 1)),
+  ];
+}
+
 function revertDoErro(erro: unknown, abi: Interface): Revert | null {
   const e = erro as { revert?: Revert };
   if (e?.revert?.name) return e.revert;
@@ -56,6 +66,11 @@ export function traduzirErro(erro: unknown, abi: Interface): string {
 
   const revert = revertDoErro(erro, abi);
   if (revert) return MENSAGENS[revert.name]?.(revert.args) ?? `O contrato recusou: ${revert.name}.`;
+
+  const internas = mensagensInternas(erro);
+  if (internas.some((m) => /nonce/i.test(m))) {
+    return "A MetaMask está com o histórico de um nó anterior. Em Configurações → Avançado, use Limpar dados da guia de atividade e tente de novo.";
+  }
 
   return e?.shortMessage ?? e?.message ?? "Erro desconhecido.";
 }

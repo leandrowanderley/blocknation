@@ -40,6 +40,15 @@ describe("traduzirErro", () => {
     expect(traduzirErro(erro, abi)).toBe("O contrato recusou: ErroNovo.");
   });
 
+  it("nonce fora de ordem depois de reiniciar o nó", () => {
+    const erro = {
+      code: "UNKNOWN_ERROR",
+      shortMessage: "could not coalesce error",
+      error: { code: -32603, message: "Internal JSON-RPC error.", data: { message: "Nonce too high. Expected nonce to be 3 but got 6." } },
+    };
+    expect(traduzirErro(erro, abi)).toContain("Limpar dados da guia de atividade");
+  });
+
   it("outros erros mostram a mensagem curta", () => {
     expect(traduzirErro({ shortMessage: "could not coalesce error" }, abi)).toBe("could not coalesce error");
     expect(traduzirErro(null, abi)).toBe("Erro desconhecido.");
