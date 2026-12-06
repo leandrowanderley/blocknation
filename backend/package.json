@@ -9,11 +9,17 @@
   },
   "scripts": {
     "start": "node src/servidor.js",
+    "job": "node src/rodar-job.js",
     "test": "node --test --test-reporter=spec \"test/*.test.js\""
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.6",
-    "express": "^5.3.0"
+    "ethers": "^6.17.0",
+    "express": "^5.3.0",
+    "node-cron": "^4.6.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
