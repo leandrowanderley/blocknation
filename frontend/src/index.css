@@ -95,3 +95,30 @@ fieldset label {
 .dados-lote dd {
   margin: 0;
 }
+
+.placar {
+  list-style: none;
+  padding: 0;
+}
+
+.placar li {
+  margin-bottom: 0.75rem;
+}
+
+.barra {
+  position: relative;
+  height: 0.75rem;
+  border: 1px solid;
+}
+
+.barra-preenchida {
+  height: 100%;
+}
+
+.barra-metade {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  border-left: 2px dashed;
+}
