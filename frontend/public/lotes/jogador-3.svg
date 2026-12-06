@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+  <rect width="200" height="100" fill="#ffffff"/>
+  <text x="100" y="62" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#00838f">Jogador 3</text>
+</svg>
