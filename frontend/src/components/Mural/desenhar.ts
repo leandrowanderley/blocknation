@@ -1,6 +1,6 @@
-import { encaixar, GRID } from "../../lib/mural";
+import { encaixar, GRID, type Retangulo } from "../../lib/mural";
 import type { Lote } from "../../web3/leitura";
-import { corFaccao, corMural } from "../../tema";
+import { corEstado, corFaccao, corMural } from "../../tema";
 
 export type Imagens = Map<string, HTMLImageElement | "erro">;
 
@@ -10,7 +10,8 @@ export function desenharMural(
   lotes: readonly Lote[],
   imagens: Imagens,
   ocultos: ReadonlySet<number>,
-  destaque: { x: number; y: number; w: number; h: number } | null,
+  destaque: Retangulo | null,
+  selecao: { area: Retangulo; valida: boolean } | null,
 ) {
   const celula = lado / GRID;
   ctx.clearRect(0, 0, lado, lado);
@@ -58,6 +59,20 @@ export function desenharMural(
     ctx.strokeStyle = cor;
     ctx.lineWidth = borda;
     ctx.strokeRect(x + borda / 2, y + borda / 2, w - borda, h - borda);
+  }
+
+  if (selecao) {
+    const { x, y, w, h } = selecao.area;
+    const cor = selecao.valida ? corMural.destaque : corEstado.erro;
+    ctx.fillStyle = cor;
+    ctx.globalAlpha = 0.15;
+    ctx.fillRect(x * celula, y * celula, w * celula, h * celula);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x * celula + 1, y * celula + 1, w * celula - 2, h * celula - 2);
+    ctx.setLineDash([]);
   }
 
   if (destaque) {
