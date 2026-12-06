@@ -9,6 +9,7 @@
     "test:backend": "npm --prefix backend test",
     "dev": "npm --prefix frontend run dev",
     "backend": "npm --prefix backend start",
+    "job": "npm --prefix backend run job",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost && node scripts/exportar-abi.js localhost"
   },

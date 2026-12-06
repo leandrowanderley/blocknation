@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
 const { TOTAL_CELULAS, JANELA_DIAS, calcularMapa } = require("./calor");
+const { JobOcupado } = require("./job");
 
 // O IP puro nunca e gravado: so o hash dele com um sal secreto.
 function hashVisitante(ip, sal) {
@@ -14,7 +15,15 @@ function celulaValida(celula) {
   return Number.isInteger(celula) && celula >= 0 && celula < TOTAL_CELULAS;
 }
 
-function criarApp({ banco, sal, origens = [], agora = () => Date.now() }) {
+// Compara o token sem vazar, pelo tempo de resposta, quantos caracteres acertou.
+function tokenConfere(recebido, esperado) {
+  const a = crypto.createHash("sha256").update(String(recebido)).digest();
+  const b = crypto.createHash("sha256").update(String(esperado)).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+// `job` (opcional) e a funcao de criarJob em job.js; `jobToken` protege o POST /api/job/rodar.
+function criarApp({ banco, sal, origens = [], agora = () => Date.now(), job = null, jobToken = null }) {
   if (!sal) throw new Error("criarApp precisa de um sal");
   const app = express();
   app.disable("x-powered-by");
@@ -53,6 +62,23 @@ function criarApp({ banco, sal, origens = [], agora = () => Date.now() }) {
       ultimoCalculo: envio ? envio.criadoEm : null, // ultimo envio do job ao contrato
       geradoEm: new Date(momento).toISOString(),
     });
+  });
+
+  // Roda o job na hora, para a demonstracao. So com "Authorization: Bearer <JOB_TOKEN>".
+  app.post("/api/job/rodar", async (req, res) => {
+    if (!job || !jobToken) {
+      return res.status(503).json({ erro: "job desabilitado: defina JOB_TOKEN em backend/.env" });
+    }
+    const [tipo, token] = (req.get("authorization") || "").split(" ");
+    if (tipo !== "Bearer" || !token || !tokenConfere(token, jobToken)) {
+      return res.status(401).json({ erro: "token invalido" });
+    }
+    try {
+      res.json(await job());
+    } catch (erro) {
+      if (erro instanceof JobOcupado) return res.status(409).json({ erro: erro.message });
+      res.status(502).json({ erro: erro.shortMessage ?? erro.message });
+    }
   });
 
   app.use((req, res) => {
