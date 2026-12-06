@@ -33,24 +33,30 @@ export default function App() {
   return (
     <>
       <Cabecalho />
-      {erroLeitura && <p className="erro">{erroLeitura}</p>}
+      {erroLeitura && (
+        <p className="erro" role="alert">
+          {erroLeitura}
+        </p>
+      )}
       <main className="layout">
-        <div>
+        <div className="area-mural">
           <Mural
             selecao={selecao}
             loteSelecionado={loteSelecionado}
             aoSelecionar={selecionarArea}
             aoSelecionarLote={selecionarLote}
           />
-          <Feed aoSelecionarLote={selecionarLote} />
-          <ComoFunciona />
         </div>
-        <aside>
+        <aside className="area-lateral">
           <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
           <Placar />
           <MinhaConta aoSelecionarLote={selecionarLote} />
           <Administracao />
         </aside>
+        <div className="area-extras">
+          <Feed aoSelecionarLote={selecionarLote} />
+          <ComoFunciona />
+        </div>
       </main>
     </>
   );

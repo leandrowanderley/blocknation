@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Retangulo } from "../../lib/mural";
 import { useWeb3 } from "../../state/useWeb3";
 import { FormularioMint } from "./FormularioMint";
@@ -13,6 +13,13 @@ type Props = {
 export function PainelContextual({ selecao, loteSelecionado, aoLimpar }: Props) {
   const { conta } = useWeb3();
   const [sucesso, setSucesso] = useState<string | null>(null);
+  const secao = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if ((selecao || loteSelecionado !== null) && window.matchMedia("(max-width: 800px)").matches) {
+      secao.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selecao, loteSelecionado]);
 
   let conteudo;
   if (selecao) {
@@ -32,7 +39,11 @@ export function PainelContextual({ selecao, loteSelecionado, aoLimpar }: Props) 
   } else {
     conteudo = (
       <>
-        {sucesso && <p className="sucesso">{sucesso}</p>}
+        {sucesso && (
+          <p className="sucesso" role="status">
+            {sucesso}
+          </p>
+        )}
         <p>Arraste sobre células livres do mural para comprar um lote. Cada lado pode ter até 10 células.</p>
         <p>Clique num lote para ver os detalhes e conquistar a bandeira.</p>
       </>
@@ -40,7 +51,7 @@ export function PainelContextual({ selecao, loteSelecionado, aoLimpar }: Props) 
   }
 
   return (
-    <section>
+    <section ref={secao}>
       <h2>Painel</h2>
       {conteudo}
     </section>
