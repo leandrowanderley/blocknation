@@ -6,13 +6,13 @@ import { corFaccao } from "../../tema";
 const TOTAL_CELULAS = 400n;
 
 export function Placar() {
-  const { jogo } = useWeb3();
+  const { jogo, erroLeitura } = useWeb3();
 
   if (!jogo) {
     return (
       <section>
         <h2>Placar</h2>
-        <p>...</p>
+        <p>{erroLeitura ? "Sem conexão com o contrato." : "Carregando..."}</p>
       </section>
     );
   }

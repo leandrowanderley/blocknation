@@ -24,14 +24,53 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: 1fr 20rem;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-areas:
+    "mural lateral"
+    "extras lateral";
+  align-items: start;
   gap: 1rem;
 }
 
+.area-mural {
+  grid-area: mural;
+  min-width: 0;
+}
+
+.area-lateral {
+  grid-area: lateral;
+  min-width: 0;
+}
+
+.area-extras {
+  grid-area: extras;
+  min-width: 0;
+}
+
 @media (max-width: 800px) {
-  .layout {
-    grid-template-columns: 1fr;
+  body {
+    padding: 0.75rem;
   }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mural"
+      "lateral"
+      "extras";
+  }
+}
+
+button,
+input {
+  font: inherit;
+  max-width: 100%;
+}
+
+a,
+dd,
+.feed li {
+  overflow-wrap: anywhere;
 }
 
 .erro {
