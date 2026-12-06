@@ -32,6 +32,23 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         string linkUrl;              // link do anunciante
     }
 
+    /// @dev Formato de leitura do getLotes: o Lote mais o id e o dono do NFT.
+    ///      O frontend le cada campo pelo nome; nao renomear sem combinar.
+    struct LoteCompleto {
+        uint256 tokenId;
+        address dono;                // ownerOf(tokenId)
+        uint8 x;
+        uint8 y;
+        uint8 w;
+        uint8 h;
+        Faccao faccaoDominante;
+        address detentorBandeira;
+        uint256 precoAtualBandeira;
+        uint256 precoVendaNFT;
+        string imageURI;
+        string linkUrl;
+    }
+
     // =====================================================================
     // Regras do jogo (constant = gravado no codigo, nao ocupa storage)
     // =====================================================================
@@ -335,6 +352,63 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
         return multZona;
     }
 
+    /// @notice Lotes de `inicio` em diante, no maximo `quantidade`, para o frontend montar o mural
+    ///         em poucas chamadas. Os ids comecam em 1 (inicio 0 vale como 1). Inicio depois do
+    ///         ultimo lote, ou quantidade 0, devolve lista vazia em vez de reverter: o frontend
+    ///         pede a pagina seguinte sempre que a anterior veio cheia.
+    function getLotes(uint256 inicio, uint256 quantidade) external view returns (LoteCompleto[] memory lista) {
+        if (inicio == 0) inicio = 1;
+        uint256 ultimo = nextTokenId - 1; // nenhum lote e destruido: todo id de 1 a ultimo existe
+        if (quantidade == 0 || inicio > ultimo) return lista; // array vazio (tamanho 0)
+
+        uint256 restantes = ultimo - inicio + 1; // sem somar inicio + quantidade: nao estoura com quantidade enorme
+        uint256 n = quantidade < restantes ? quantidade : restantes;
+        lista = new LoteCompleto[](n);
+
+        for (uint256 i = 0; i < n; i++) {
+            uint256 id = inicio + i;
+            Lote storage l = lotes[id];
+            LoteCompleto memory item = lista[i]; // memory = copia temporaria, some no fim da chamada
+            item.tokenId = id;
+            item.dono = ownerOf(id);
+            item.x = l.x;
+            item.y = l.y;
+            item.w = l.w;
+            item.h = l.h;
+            item.faccaoDominante = l.faccaoDominante;
+            item.detentorBandeira = l.detentorBandeira;
+            item.precoAtualBandeira = l.precoAtualBandeira;
+            item.precoVendaNFT = l.precoVendaNFT;
+            item.imageURI = l.imageURI;
+            item.linkUrl = l.linkUrl;
+        }
+    }
+
+    /// @notice Tudo o que o painel do frontend precisa numa chamada so.
+    /// @dev A ORDEM do retorno e contrato com o frontend (ele desestrutura por posicao).
+    ///      Campos futuros (temporada, pool) entram so no FIM.
+    function getEstado()
+        external
+        view
+        returns (
+            uint256[4] memory placar,           // celulas por faccao; placar[0] sempre 0
+            uint256 totalOcupado,
+            uint256 tesouro,
+            uint16[25] memory multiplicadores,  // basis points por zona
+            Faccao lider,                       // Nenhuma (0) em empate no topo ou mapa vazio
+            address operadorAtual,
+            address donoContrato
+        )
+    {
+        placar = placarFaccoes;      // copia o array do storage para a memoria
+        totalOcupado = totalCelulasOcupadas;
+        tesouro = saldoTesouro;
+        multiplicadores = multZona;
+        lider = _faccaoLider();
+        operadorAtual = operador;
+        donoContrato = owner();
+    }
+
     /// @notice Faccao com mais da metade das celulas ocupadas, depois de 40 celulas no mapa.
     ///         Usa o estado atual: chamada antes de um mint ou conquista, diz se havera imposto.
     function emHegemonia(Faccao faccao) public view returns (bool) {
@@ -378,6 +452,24 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
                 celulaParaToken[i] = tokenId;
             }
         }
+    }
+
+    /// @dev Faccao com mais celulas. Empate no topo, ou mapa vazio, da Nenhuma.
+    ///      Mesma regra do faccaoLider do frontend (lib/placar.ts).
+    function _faccaoLider() internal view returns (Faccao lider) {
+        uint256 maior = 0;
+        bool empate = false;
+        for (uint8 f = 1; f <= 3; f++) {
+            uint256 celulas = placarFaccoes[f];
+            if (celulas > maior) {
+                maior = celulas;
+                lider = Faccao(f);
+                empate = false;     // passou a frente: o empate anterior era abaixo do topo
+            } else if (celulas == maior && celulas > 0) {
+                empate = true;
+            }
+        }
+        if (empate) lider = Faccao.Nenhuma;
     }
 
     /// @dev Faccao em hegemonia paga +50%.
