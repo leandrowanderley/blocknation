@@ -85,3 +85,13 @@ fieldset label {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+.dados-lote {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+.dados-lote dd {
+  margin: 0;
+}

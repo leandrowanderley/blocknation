@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { emHegemonia, previaMint, zonaDaCelula } from "./precos";
+import { emHegemonia, previaConquista, previaMint, zonaDaCelula } from "./precos";
 
 const umX = Array(25).fill(10000);
 
@@ -54,5 +54,47 @@ describe("previaMint", () => {
     const p = previaMint({ x: 0, y: 0, w: 2, h: 2 }, 2, umX, [0n, 30n, 10n, 0n], 40n);
     expect(p.imposto).toBe(false);
     expect(p.total).toBe(parseEther("0.04"));
+  });
+});
+
+describe("previaConquista", () => {
+  const eth = parseEther;
+
+  it("segue o exemplo da seção 14: três passos num lote 1×1", () => {
+    const bruno = previaConquista(eth("0.01"), 2, [0n, 1n, 0n, 0n], 1n);
+    expect(bruno).toEqual({
+      base: eth("0.012"),
+      total: eth("0.012"),
+      imposto: false,
+      detentor: eth("0.0108"),
+      tesouro: eth("0.0012"),
+    });
+
+    const carla = previaConquista(bruno.base, 3, [0n, 0n, 1n, 0n], 1n);
+    expect(carla.total).toBe(eth("0.0144"));
+    expect(carla.detentor).toBe(eth("0.01296"));
+    expect(carla.tesouro).toBe(eth("0.00144"));
+  });
+
+  it("lote 2×3 de 0,06 sem hegemonia da nova facção", () => {
+    const p = previaConquista(eth("0.06"), 2, [0n, 30n, 10n, 0n], 40n);
+    expect(p).toEqual({
+      base: eth("0.072"),
+      total: eth("0.072"),
+      imposto: false,
+      detentor: eth("0.0648"),
+      tesouro: eth("0.0072"),
+    });
+  });
+
+  it("lote 2×3 de 0,06 com a nova facção em hegemonia: o imposto vai todo para o tesouro", () => {
+    const p = previaConquista(eth("0.06"), 1, [0n, 30n, 10n, 0n], 40n);
+    expect(p).toEqual({
+      base: eth("0.072"),
+      total: eth("0.108"),
+      imposto: true,
+      detentor: eth("0.0648"),
+      tesouro: eth("0.0432"),
+    });
   });
 });
