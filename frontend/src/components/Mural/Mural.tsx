@@ -21,7 +21,9 @@ const ocultos = new Set(LOTES_OCULTOS);
 
 type Props = {
   selecao: Retangulo | null;
+  loteSelecionado: number | null;
   aoSelecionar: (area: Retangulo | null) => void;
+  aoSelecionarLote: (tokenId: number) => void;
 };
 
 function posicao(evento: PointerEvent<HTMLCanvasElement>) {
@@ -29,7 +31,7 @@ function posicao(evento: PointerEvent<HTMLCanvasElement>) {
   return { px: evento.clientX - caixa.left, py: evento.clientY - caixa.top, largura: caixa.width };
 }
 
-export function Mural({ selecao, aoSelecionar }: Props) {
+export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote }: Props) {
   const { lotes } = useWeb3();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
@@ -42,6 +44,8 @@ export function Mural({ selecao, aoSelecionar }: Props) {
   const destaque = arraste ? null : (sobMouse ?? (celula ? { ...celula, w: 1, h: 1 } : null));
   const area = arraste ? retanguloEntre(arraste.inicio, arraste.fim) : selecao;
   const valida = area ? primeiraOcupada(area, mapa) === null : true;
+  const lote = loteSelecionado !== null ? lotes.find((l) => l.tokenId === loteSelecionado) : undefined;
+  const marcado = area ? { area, valida } : lote ? { area: lote, valida: true, soContorno: true } : null;
 
   useEffect(() => {
     const elemento = canvas.current;
@@ -51,13 +55,18 @@ export function Mural({ selecao, aoSelecionar }: Props) {
     elemento.width = LADO * escala;
     elemento.height = LADO * escala;
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    desenharMural(ctx, LADO, lotes, imagens, ocultos, destaque, area ? { area, valida } : null);
+    desenharMural(ctx, LADO, lotes, imagens, ocultos, destaque, marcado);
   });
 
   function aoPressionar(evento: PointerEvent<HTMLCanvasElement>) {
     const { px, py, largura } = posicao(evento);
     const inicio = celulaNoPonto(px, py, largura);
-    if (!inicio || mapa[inicio.y * GRID + inicio.x]) return;
+    if (!inicio) return;
+    const clicado = mapa[inicio.y * GRID + inicio.x];
+    if (clicado) {
+      aoSelecionarLote(clicado.tokenId);
+      return;
+    }
     evento.currentTarget.setPointerCapture(evento.pointerId);
     setArraste({ inicio, fim: inicio });
   }

@@ -11,7 +11,7 @@ export function desenharMural(
   imagens: Imagens,
   ocultos: ReadonlySet<number>,
   destaque: Retangulo | null,
-  selecao: { area: Retangulo; valida: boolean } | null,
+  selecao: { area: Retangulo; valida: boolean; soContorno?: boolean } | null,
 ) {
   const celula = lado / GRID;
   ctx.clearRect(0, 0, lado, lado);
@@ -64,10 +64,12 @@ export function desenharMural(
   if (selecao) {
     const { x, y, w, h } = selecao.area;
     const cor = selecao.valida ? corMural.destaque : corEstado.erro;
-    ctx.fillStyle = cor;
-    ctx.globalAlpha = 0.15;
-    ctx.fillRect(x * celula, y * celula, w * celula, h * celula);
-    ctx.globalAlpha = 1;
+    if (!selecao.soContorno) {
+      ctx.fillStyle = cor;
+      ctx.globalAlpha = 0.15;
+      ctx.fillRect(x * celula, y * celula, w * celula, h * celula);
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = cor;
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);

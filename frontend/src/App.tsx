@@ -13,6 +13,22 @@ import { useWeb3 } from "./state/useWeb3";
 export default function App() {
   const { erroLeitura } = useWeb3();
   const [selecao, setSelecao] = useState<Retangulo | null>(null);
+  const [loteSelecionado, setLoteSelecionado] = useState<number | null>(null);
+
+  function selecionarArea(area: Retangulo | null) {
+    setSelecao(area);
+    setLoteSelecionado(null);
+  }
+
+  function selecionarLote(tokenId: number) {
+    setLoteSelecionado(tokenId);
+    setSelecao(null);
+  }
+
+  function limpar() {
+    setSelecao(null);
+    setLoteSelecionado(null);
+  }
 
   return (
     <>
@@ -20,12 +36,17 @@ export default function App() {
       {erroLeitura && <p className="erro">{erroLeitura}</p>}
       <main className="layout">
         <div>
-          <Mural selecao={selecao} aoSelecionar={setSelecao} />
+          <Mural
+            selecao={selecao}
+            loteSelecionado={loteSelecionado}
+            aoSelecionar={selecionarArea}
+            aoSelecionarLote={selecionarLote}
+          />
           <Feed />
           <ComoFunciona />
         </div>
         <aside>
-          <PainelContextual selecao={selecao} aoLimpar={() => setSelecao(null)} />
+          <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
           <Placar />
           <MinhaConta />
           <Administracao />
