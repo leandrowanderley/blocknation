@@ -416,16 +416,20 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
             placarFaccoes[uint8(faccao)] * 2 > totalCelulasOcupadas;
     }
 
-    /// @notice Metadados do NFT montados na hora: sempre mostram a faccao atual.
+    /// @notice Metadados do NFT montados na hora, a cada leitura: a imagem e um SVG gerado pelo
+    ///         proprio contrato, com moldura na cor da faccao atual. Quando a bandeira muda,
+    ///         a cor do NFT muda na carteira sem nenhuma transacao extra.
     function tokenURI(uint256 tokenId) public view override returns (string memory) {
         _requireOwned(tokenId);
         Lote storage l = lotes[tokenId];
+        string memory id = Strings.toString(tokenId);
         string memory json = string.concat(
-            '{"name":"Lote #', Strings.toString(tokenId),
-            '","image":"', l.imageURI,
+            '{"name":"Lote #', id,
+            unicode'","description":"Lote do mural PixelWar DOMINATION. A cor mostra a facção que domina a bandeira.',
             '","external_url":"', l.linkUrl,
-            '","attributes":[{"trait_type":"Faccao","value":"', _nomeFaccao(l.faccaoDominante),
-            '"},{"trait_type":"Area","value":', Strings.toString(uint256(l.w) * l.h), '}]}'
+            '","image":"data:image/svg+xml;base64,', Base64.encode(bytes(_svg(id, l))),
+            '","attributes":', _atributos(l),
+            "}"
         );
         return string.concat("data:application/json;base64,", Base64.encode(bytes(json)));
     }
@@ -505,6 +509,92 @@ contract PixelWarDomination is ERC721, ReentrancyGuard, Ownable {
             bytes1 c = b[i];
             if (c < 0x20 || c == 0x22 || c == 0x5c || (semEspaco && c == 0x20)) revert TextoInvalido();
         }
+    }
+
+    // ---------------------------------------------------------------------
+    // NFT em SVG (so leitura: tudo aqui roda dentro do tokenURI, que e view)
+    // ---------------------------------------------------------------------
+
+    uint256 private constant PX_CELULA = 100;  // cada celula vira 100 unidades do SVG
+    uint256 private constant PX_MOLDURA = 12;  // espessura da moldura
+
+    /// @dev Desenho na proporcao W:H: moldura e fundo na cor da faccao, a arte do anunciante
+    ///      dentro da moldura e o numero por cima. Se a carteira bloquear a imagem externa,
+    ///      a moldura colorida e o numero continuam aparecendo.
+    function _svg(string memory id, Lote storage l) internal view returns (string memory) {
+        (string memory moldura, string memory fundo) = _cores(l.faccaoDominante);
+        string memory miolo = string.concat(
+            'x="', Strings.toString(PX_MOLDURA),
+            '" y="', Strings.toString(PX_MOLDURA),
+            '" width="', Strings.toString(uint256(l.w) * PX_CELULA - 2 * PX_MOLDURA),
+            '" height="', Strings.toString(uint256(l.h) * PX_CELULA - 2 * PX_MOLDURA), '"'
+        );
+        // Sem imageURI, nao ha <image>: o NFT fica so com moldura, fundo e numero
+        string memory imagem = bytes(l.imageURI).length == 0
+            ? ""
+            : string.concat('<image href="', _escaparXml(l.imageURI), '" ', miolo, ' preserveAspectRatio="xMidYMid slice"/>');
+
+        return string.concat(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ',
+            Strings.toString(uint256(l.w) * PX_CELULA), " ", Strings.toString(uint256(l.h) * PX_CELULA), '">',
+            '<rect width="100%" height="100%" fill="', moldura, '"/>',
+            "<rect ", miolo, ' fill="', fundo, '"/>',
+            imagem,
+            '<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" '
+            'font-weight="bold" font-size="28" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">#',
+            id,
+            "</text></svg>"
+        );
+    }
+
+    /// @dev Atributos que a carteira mostra. A faccao continua sendo o primeiro.
+    function _atributos(Lote storage l) internal view returns (string memory) {
+        return string.concat(
+            unicode'[{"trait_type":"Facção","value":"', _nomeFaccao(l.faccaoDominante),
+            unicode'"},{"trait_type":"Área","value":', Strings.toString(uint256(l.w) * l.h),
+            unicode'},{"trait_type":"Posição","value":"', Strings.toString(l.x), ",", Strings.toString(l.y),
+            '"},{"trait_type":"Tamanho","value":"', Strings.toString(l.w), "x", Strings.toString(l.h),
+            '"}]'
+        );
+    }
+
+    /// @dev Cores provisorias (moldura, fundo). O design visual vem depois.
+    function _cores(Faccao f) internal pure returns (string memory moldura, string memory fundo) {
+        if (f == Faccao.Vermelha) return ("#d32f2f", "#ffcdd2");
+        if (f == Faccao.Azul) return ("#1976d2", "#bbdefb");
+        if (f == Faccao.Verde) return ("#388e3c", "#c8e6c9");
+        return ("#757575", "#eeeeee");
+    }
+
+    /// @dev Troca & < > por entidades XML. Sem isso, uma URL com "&" (ex.: "?a=1&b=2")
+    ///      deixaria o SVG invalido. Aspas e barra invertida ja sao barradas em _validarTexto.
+    function _escaparXml(string memory texto) internal pure returns (string memory) {
+        bytes memory b = bytes(texto);
+        uint256 extra = 0;
+        for (uint256 i = 0; i < b.length; i++) {
+            if (b[i] == 0x26) extra += 4;                       // & vira &amp; (+4 bytes)
+            else if (b[i] == 0x3c || b[i] == 0x3e) extra += 3;  // < e > viram &lt; e &gt; (+3)
+        }
+        if (extra == 0) return texto; // caso comum: nada a trocar
+
+        bytes memory saida = new bytes(b.length + extra); // tamanho exato, calculado antes
+        uint256 j = 0;
+        for (uint256 i = 0; i < b.length; i++) {
+            bytes1 c = b[i];
+            if (c == 0x26) j = _escrever(saida, j, "&amp;");
+            else if (c == 0x3c) j = _escrever(saida, j, "&lt;");
+            else if (c == 0x3e) j = _escrever(saida, j, "&gt;");
+            else saida[j++] = c;
+        }
+        return string(saida);
+    }
+
+    /// @dev Copia `trecho` para `saida` a partir da posicao `j` e devolve a proxima posicao livre.
+    function _escrever(bytes memory saida, uint256 j, bytes memory trecho) private pure returns (uint256) {
+        for (uint256 k = 0; k < trecho.length; k++) {
+            saida[j + k] = trecho[k];
+        }
+        return j + trecho.length;
     }
 
     function _nomeFaccao(Faccao f) internal pure returns (string memory) {
