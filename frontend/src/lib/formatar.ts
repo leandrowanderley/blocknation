@@ -17,3 +17,7 @@ export function encurtarEndereco(endereco: string): string {
 export function nomeFaccao(faccao: number): string {
   return NOMES_FACCAO[faccao] ?? `Facção ${faccao}`;
 }
+
+export function formatarMultiplicador(bps: number): string {
+  return `${(bps / 10000).toFixed(1).replace(".", ",")}x`;
+}

@@ -79,6 +79,24 @@
   color: var(--texto-suave);
 }
 
+.legenda-calor {
+  gap: 0.5rem;
+  color: var(--texto-suave);
+}
+
+.legenda-escala {
+  width: 4.5rem;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--azul), var(--amarelo), var(--erro));
+}
+
+.barra-aviso {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
 .mural-canvas {
   display: block;
 }

@@ -33,6 +33,8 @@ export const corMural = {
   texto: cores.texto,
 };
 
+export const paradasCalor: readonly string[] = [cores.azul, cores.amarelo, cores.erro];
+
 export const fontes = {
   interface: '"Geist", system-ui, sans-serif',
   numeros: '"Geist Mono", ui-monospace, monospace',

@@ -1,4 +1,5 @@
-import { formatarEth } from "../../lib/formatar";
+import { corCalor } from "../../lib/camadas";
+import { formatarEth, formatarMultiplicador } from "../../lib/formatar";
 import { GRID, type Retangulo } from "../../lib/mural";
 import type { Camada } from "../../state/configuracoes";
 import { cores, corEstado, corFaccao, corMural, fontes } from "../../tema";
@@ -19,7 +20,41 @@ export type CenaMural = {
   hover: { area: Retangulo; lote: boolean } | null;
   selecionado: Retangulo | null;
   selecao: { area: Retangulo; valida: boolean } | null;
+  calor: readonly number[] | null;
+  multiplicadores: readonly number[] | null;
 };
+
+const ZONA_LADO = 4;
+
+function camadaCalor(ctx: CanvasRenderingContext2D, cena: CenaMural, celula: number) {
+  const { lado } = cena;
+  ctx.fillStyle = "rgb(11 14 17 / 0.6)";
+  ctx.fillRect(0, 0, lado, lado);
+  cena.calor?.forEach((t, i) => {
+    if (t <= 0) return;
+    const [r, g, b] = corCalor(t);
+    ctx.fillStyle = `rgb(${r} ${g} ${b} / ${0.25 + 0.55 * t})`;
+    ctx.fillRect((i % GRID) * celula, Math.floor(i / GRID) * celula, celula, celula);
+  });
+
+  const zona = celula * ZONA_LADO;
+  ctx.strokeStyle = "rgb(234 236 239 / 0.45)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= GRID / ZONA_LADO; i++) {
+    const p = Math.round(i * zona) + 0.5;
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, lado);
+    ctx.moveTo(0, p);
+    ctx.lineTo(lado, p);
+  }
+  ctx.stroke();
+
+  cena.multiplicadores?.forEach((bps, z) => {
+    const caixa = { x: (z % 5) * zona + 4, y: Math.floor(z / 5) * zona + 4, w: zona, h: zona };
+    etiqueta(ctx, [formatarMultiplicador(bps)], "superior-esquerdo", caixa, cores.superficie, cores.texto);
+  });
+}
 
 function grade(ctx: CanvasRenderingContext2D, lado: number, celula: number, cor: string = corMural.grade) {
   ctx.strokeStyle = cor;
@@ -115,7 +150,10 @@ export function desenharMural(ctx: CanvasRenderingContext2D, cena: CenaMural) {
     ctx.restore();
   }
 
-  for (const lote of cena.lotes) {
+  if (cena.camada === "calor") camadaCalor(ctx, cena, celula);
+
+  const etiquetas = cena.camada === "calor" ? [] : cena.lotes;
+  for (const lote of etiquetas) {
     const caixa = { x: lote.x * celula, y: lote.y * celula, w: lote.w * celula, h: lote.h * celula };
     if (cena.mostrarPrecos && lote.precoVenda > 0n) {
       const preco = formatarEth(lote.precoVenda);

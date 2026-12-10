@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { registrarClique } from "../../api/backend";
 import { LOTES_OCULTOS } from "../../config/ocultos";
+import { escalaCalor } from "../../lib/camadas";
 import {
   celulaNoPonto,
   GRID,
@@ -12,6 +14,7 @@ import {
   type Retangulo,
 } from "../../lib/mural";
 import { CELULA_PX, LADO_MURAL, type Ponto } from "../../lib/palco";
+import { useCalor } from "../../state/useCalor";
 import { useConfiguracoes, type Camada } from "../../state/configuracoes";
 import { useWeb3 } from "../../state/useWeb3";
 import { BarraCamadas } from "./BarraCamadas";
@@ -36,7 +39,10 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
   const [arraste, setArraste] = useState<{ inicio: Celula; fim: Celula } | null>(null);
-  const [camada, setCamada] = useState<Camada>(configuracoes.camadaInicial);
+  const [escolhida, setCamada] = useState<Camada>(configuracoes.camadaInicial);
+  const { mapa: mapaCalor, indisponivel } = useCalor();
+  const camada = escolhida === "calor" && (indisponivel || !mapaCalor) ? "mural" : escolhida;
+  const calor = useMemo(() => (mapaCalor ? escalaCalor(mapaCalor.calor) : null), [mapaCalor]);
   const [, setFontesProntas] = useState(false);
 
   useEffect(() => {
@@ -72,6 +78,8 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
       hover,
       selecionado,
       selecao: area ? { area, valida } : null,
+      calor,
+      multiplicadores: jogo?.multiplicadores ?? null,
     });
   });
 
@@ -104,8 +112,11 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
   }
 
   function clicar(p: Ponto) {
-    const clicado = loteEm(p);
-    if (clicado) aoSelecionarLote(clicado.tokenId);
+    const c = celulaEm(p);
+    const clicado = c ? mapa[c.y * GRID + c.x] : null;
+    if (!c || !clicado) return;
+    registrarClique(c.y * GRID + c.x);
+    aoSelecionarLote(clicado.tokenId);
   }
 
   return (
@@ -119,7 +130,14 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
       aoPairar={pairar}
       cursor={sobMouse ? "pointer" : celula ? "crosshair" : undefined}
       controles={({ centralizar }) => (
-        <BarraCamadas camada={camada} aoMudar={setCamada} aoCentralizar={centralizar} jogo={jogo} />
+        <BarraCamadas
+          camada={camada}
+          aoMudar={setCamada}
+          aoCentralizar={centralizar}
+          jogo={jogo}
+          calorIndisponivel={indisponivel}
+          janelaDias={mapaCalor?.janelaDias ?? 30}
+        />
       )}
     >
       <canvas

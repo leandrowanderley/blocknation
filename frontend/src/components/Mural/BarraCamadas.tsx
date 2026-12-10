@@ -10,9 +10,13 @@ type Props = {
   aoMudar: (camada: Camada) => void;
   aoCentralizar: () => void;
   jogo: EstadoJogo | null;
+  calorIndisponivel: boolean;
+  janelaDias: number;
 };
 
-export function BarraCamadas({ camada, aoMudar, aoCentralizar, jogo }: Props) {
+const SEM_BACKEND = "Mapa de calor indisponível: o backend de cliques está fora do ar (npm run backend).";
+
+export function BarraCamadas({ camada, aoMudar, aoCentralizar, jogo, calorIndisponivel, janelaDias }: Props) {
   return (
     <div className="barra-camadas">
       <Segmentado
@@ -22,7 +26,12 @@ export function BarraCamadas({ camada, aoMudar, aoCentralizar, jogo }: Props) {
         opcoes={[
           { valor: "mural", rotulo: "Mural" },
           { valor: "faccoes", rotulo: "Facções" },
-          { valor: "calor", rotulo: "Mapa de calor", desabilitado: true },
+          {
+            valor: "calor",
+            rotulo: "Mapa de calor",
+            desabilitado: calorIndisponivel,
+            titulo: calorIndisponivel ? SEM_BACKEND : undefined,
+          },
         ]}
       />
       {camada === "faccoes" && jogo && (
@@ -36,6 +45,13 @@ export function BarraCamadas({ camada, aoMudar, aoCentralizar, jogo }: Props) {
           ))}
         </ul>
       )}
+      {camada === "calor" && (
+        <div className="legenda legenda-calor">
+          <span className="legenda-escala" aria-hidden="true" />
+          frio → quente · {janelaDias} dias
+        </div>
+      )}
+      {calorIndisponivel && <span className="barra-aviso">Calor indisponível: backend fora do ar</span>}
       <Botao onClick={aoCentralizar}>Centralizar</Botao>
     </div>
   );
