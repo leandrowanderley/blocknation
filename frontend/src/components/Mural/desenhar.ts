@@ -1,6 +1,7 @@
 import { formatarEth } from "../../lib/formatar";
 import { GRID, type Retangulo } from "../../lib/mural";
-import { cores, corEstado, corMural, fontes } from "../../tema";
+import type { Camada } from "../../state/configuracoes";
+import { cores, corEstado, corFaccao, corMural, fontes } from "../../tema";
 import type { Lote } from "../../web3/leitura";
 import { pixelar } from "./pixelar";
 
@@ -8,6 +9,7 @@ export type Imagens = Map<string, HTMLImageElement | "erro">;
 
 export type CenaMural = {
   lado: number;
+  camada: Camada;
   lotes: readonly Lote[];
   imagens: Imagens;
   ocultos: ReadonlySet<number>;
@@ -19,8 +21,8 @@ export type CenaMural = {
   selecao: { area: Retangulo; valida: boolean } | null;
 };
 
-function grade(ctx: CanvasRenderingContext2D, lado: number, celula: number) {
-  ctx.strokeStyle = corMural.grade;
+function grade(ctx: CanvasRenderingContext2D, lado: number, celula: number, cor: string = corMural.grade) {
+  ctx.strokeStyle = cor;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let i = 0; i <= GRID; i++) {
@@ -94,13 +96,23 @@ export function desenharMural(ctx: CanvasRenderingContext2D, cena: CenaMural) {
     const w = lote.w * celula;
     const h = lote.h * celula;
     const imagem = cena.imagens.get(lote.imageURI);
-    if (!cena.ocultos.has(lote.tokenId) && imagem instanceof HTMLImageElement) {
+    if (cena.camada === "faccoes") {
+      ctx.fillStyle = corFaccao[lote.faccao] ?? corMural.fundo;
+      ctx.fillRect(x, y, w, h);
+    } else if (!cena.ocultos.has(lote.tokenId) && imagem instanceof HTMLImageElement) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(pixelar(imagem, lote.w, lote.h), x, y, w, h);
       ctx.imageSmoothingEnabled = true;
     } else {
       substituto(ctx, lote, x, y, w, h, celula);
     }
+  }
+
+  if (cena.camada === "faccoes") {
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    grade(ctx, lado, celula, cores.fundo);
+    ctx.restore();
   }
 
   for (const lote of cena.lotes) {

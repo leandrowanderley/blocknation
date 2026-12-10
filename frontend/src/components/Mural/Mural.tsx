@@ -12,9 +12,9 @@ import {
   type Retangulo,
 } from "../../lib/mural";
 import { CELULA_PX, LADO_MURAL, type Ponto } from "../../lib/palco";
-import { useConfiguracoes } from "../../state/configuracoes";
+import { useConfiguracoes, type Camada } from "../../state/configuracoes";
 import { useWeb3 } from "../../state/useWeb3";
-import { Botao } from "../ui/Botao";
+import { BarraCamadas } from "./BarraCamadas";
 import { DicaLote } from "./DicaLote";
 import { desenharMural } from "./desenhar";
 import { Palco } from "./Palco";
@@ -36,6 +36,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
   const [arraste, setArraste] = useState<{ inicio: Celula; fim: Celula } | null>(null);
+  const [camada, setCamada] = useState<Camada>(configuracoes.camadaInicial);
   const [, setFontesProntas] = useState(false);
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
     desenharMural(ctx, {
       lado: LADO,
+      camada,
       lotes,
       imagens,
       ocultos,
@@ -117,9 +119,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
       aoPairar={pairar}
       cursor={sobMouse ? "pointer" : celula ? "crosshair" : undefined}
       controles={({ centralizar }) => (
-        <div className="palco-controles">
-          <Botao onClick={centralizar}>Centralizar</Botao>
-        </div>
+        <BarraCamadas camada={camada} aoMudar={setCamada} aoCentralizar={centralizar} jogo={jogo} />
       )}
     >
       <canvas

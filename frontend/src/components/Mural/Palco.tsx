@@ -153,6 +153,7 @@ export function Palco(props: Props) {
 
   function aoPressionar(evento: PointerEvent<HTMLDivElement>) {
     if (gesto.current || !mural.current) return;
+    if (evento.target !== evento.currentTarget && !mural.current.contains(evento.target as Node)) return;
     if (evento.pointerType === "mouse" && evento.button !== 0 && evento.button !== 1) return;
     const p = pontoNoMural(evento);
     const dentro = dentroDoMural(p);
