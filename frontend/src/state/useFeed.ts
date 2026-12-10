@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { EventLog } from "ethers";
 import { DEPLOY } from "../config";
-import { classificarEvento, descreverEvento, type ClassificacaoEvento, type DescricaoEvento } from "../lib/feed";
+import {
+  classificarEvento,
+  descreverEvento,
+  juntarEventos,
+  type ClassificacaoEvento,
+  type DescricaoEvento,
+} from "../lib/feed";
 import { contratoLeitura, provedorLeitura } from "../web3/leitura";
 
 export type ItemFeed = DescricaoEvento & ClassificacaoEvento & { id: string; bloco: number; hora: number; hash: string };
@@ -62,7 +68,7 @@ export function useFeed(): { itens: ItemFeed[]; carregado: boolean } {
           if (atual && atual.hash && atual.number >= de) {
             const novos = await lerEventos(de, atual.number);
             ultimo.current = { numero: atual.number, hash: atual.hash };
-            if (ativo && novos.length > 0) setItens((antigos) => [...novos.reverse(), ...antigos].slice(0, MAX_ITENS));
+            if (ativo && novos.length > 0) setItens((antigos) => juntarEventos(antigos, novos, MAX_ITENS));
           }
         }
       } catch {

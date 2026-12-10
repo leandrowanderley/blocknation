@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { classificarEvento, descreverEvento } from "./feed";
+import { classificarEvento, descreverEvento, juntarEventos } from "./feed";
 
 const ana = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const bruno = "0x90F79bf6EB2c4f870365E785982E1f101E93b906";
@@ -93,5 +93,23 @@ describe("classificarEvento", () => {
 
   it("ignora eventos do ERC-721", () => {
     expect(classificarEvento("Transfer", {})).toBeNull();
+  });
+});
+
+describe("juntarEventos", () => {
+  it("põe os novos na frente, do mais recente para o mais antigo", () => {
+    expect(juntarEventos([2, 1], [3, 4, 5], 10)).toEqual([5, 4, 3, 2, 1]);
+  });
+
+  it("dá o mesmo resultado se rodar duas vezes, como o StrictMode faz com o updater", () => {
+    const novos = [3, 4, 5];
+    const primeira = juntarEventos([2, 1], novos, 10);
+    const segunda = juntarEventos([2, 1], novos, 10);
+    expect(segunda).toEqual(primeira);
+    expect(novos).toEqual([3, 4, 5]);
+  });
+
+  it("corta no máximo, descartando os mais antigos", () => {
+    expect(juntarEventos([2, 1], [3, 4], 3)).toEqual([4, 3, 2]);
   });
 });

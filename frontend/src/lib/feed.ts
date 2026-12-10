@@ -106,3 +106,8 @@ export function classificarEvento(nome: string, args: Args): ClassificacaoEvento
       return null;
   }
 }
+
+export function juntarEventos<T>(antigos: readonly T[], novosEmOrdem: readonly T[], maximo: number): T[] {
+  const maisRecentesPrimeiro = [...novosEmOrdem].reverse();
+  return [...maisRecentesPrimeiro, ...antigos].slice(0, maximo);
+}
