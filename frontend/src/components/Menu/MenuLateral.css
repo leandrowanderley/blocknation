@@ -1,0 +1,120 @@
+.menu-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100%);
+  height: 100%;
+  background: var(--superficie);
+  border-right: 1px solid var(--linha);
+  box-shadow: 12px 0 32px rgb(0 0 0 / 0.45);
+}
+
+.menu:focus {
+  outline: none;
+}
+
+.menu-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 0.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--linha);
+  font-weight: 600;
+}
+
+.menu-fechar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.menu-fechar:hover {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+.menu-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.menu-item {
+  display: block;
+  padding: 0.625rem 0.75rem;
+  border-radius: 4px;
+  color: var(--texto-suave);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu-item:hover {
+  color: var(--texto);
+}
+
+.menu-item-ativo {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+.menu-config {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--linha);
+}
+
+.menu-config h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.menu-rotulo {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.menu-opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.menu-opcao input {
+  accent-color: var(--amarelo);
+}
+
+.menu-rodape {
+  margin-top: auto;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--linha);
+  font-size: 0.8125rem;
+}
+
+.menu-contrato {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-rodape-texto {
+  color: var(--texto-suave);
+}

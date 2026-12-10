@@ -1,0 +1,79 @@
+.compra-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.compra-topo h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.compra-medidas {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.compra-corpo {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.compra-corpo h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.compra-corpo .erro,
+.compra-corpo .nota {
+  margin: 0;
+}
+
+.tabela-zonas {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.tabela-zonas th {
+  padding: 0 0 0.375rem;
+  color: var(--texto-suave);
+  font-weight: 500;
+  text-align: right;
+}
+
+.tabela-zonas td {
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--linha);
+  text-align: right;
+}
+
+.tabela-zonas th:first-child,
+.tabela-zonas td:first-child {
+  text-align: left;
+}
+
+.previa-pixelada {
+  display: block;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.aviso-hegemonia {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  color: var(--amarelo);
+  font-size: 0.8125rem;
+}

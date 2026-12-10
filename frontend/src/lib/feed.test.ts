@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { descreverEvento } from "./feed";
+import { classificarEvento, descreverEvento, juntarEventos, valorVemDaTransacao } from "./feed";
 
 const ana = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const bruno = "0x90F79bf6EB2c4f870365E785982E1f101E93b906";
@@ -66,5 +66,63 @@ describe("descreverEvento", () => {
   it("ignora eventos do ERC-721", () => {
     expect(descreverEvento("Transfer", { from: ana, to: bruno, tokenId: 1n })).toBeNull();
     expect(descreverEvento("Approval", {})).toBeNull();
+  });
+});
+
+describe("classificarEvento", () => {
+  it("separa as categorias dos filtros do histórico", () => {
+    expect(classificarEvento("LoteMintado", { dono: ana })?.categoria).toBe("compras");
+    expect(classificarEvento("BandeiraConquistada", { atacante: bruno, valorPago: 5n })).toEqual({
+      categoria: "conquistas",
+      rotulo: "Conquista",
+      valor: 5n,
+      contas: [bruno.toLowerCase()],
+    });
+    expect(classificarEvento("LoteVendido", { antigoDono: ana, novoDono: bruno, preco: 7n })?.contas).toEqual([
+      ana.toLowerCase(),
+      bruno.toLowerCase(),
+    ]);
+    expect(classificarEvento("MultiplicadorAtualizado", { zonas: [], multiplicadores: [] })?.categoria).toBe("precos");
+    expect(classificarEvento("Saque", { quem: ana, valor: 3n })?.valor).toBe(3n);
+  });
+
+  it("listagem cancelada não tem valor", () => {
+    expect(classificarEvento("LoteListadoVenda", { precoVenda: 0n })).toMatchObject({ rotulo: "Saiu da venda", valor: null });
+    expect(classificarEvento("LoteListadoVenda", { precoVenda: 9n })).toMatchObject({ rotulo: "À venda", valor: 9n });
+  });
+
+  it("ignora eventos do ERC-721", () => {
+    expect(classificarEvento("Transfer", {})).toBeNull();
+  });
+});
+
+describe("juntarEventos", () => {
+  it("põe os novos na frente, do mais recente para o mais antigo", () => {
+    expect(juntarEventos([2, 1], [3, 4, 5], 10)).toEqual([5, 4, 3, 2, 1]);
+  });
+
+  it("dá o mesmo resultado se rodar duas vezes, como o StrictMode faz com o updater", () => {
+    const novos = [3, 4, 5];
+    const primeira = juntarEventos([2, 1], novos, 10);
+    const segunda = juntarEventos([2, 1], novos, 10);
+    expect(segunda).toEqual(primeira);
+    expect(novos).toEqual([3, 4, 5]);
+  });
+
+  it("corta no máximo, descartando os mais antigos", () => {
+    expect(juntarEventos([2, 1], [3, 4], 3)).toEqual([4, 3, 2]);
+  });
+});
+
+describe("valorVemDaTransacao", () => {
+  it("compra de área e conquista sem valor no evento leem o valor da transação", () => {
+    expect(valorVemDaTransacao("LoteMintado", null)).toBe(true);
+    expect(valorVemDaTransacao("BandeiraConquistada", null)).toBe(true);
+  });
+
+  it("evento que já traz o valor, ou que não envolve pagamento, não consulta a transação", () => {
+    expect(valorVemDaTransacao("BandeiraConquistada", 5n)).toBe(false);
+    expect(valorVemDaTransacao("Saque", null)).toBe(false);
+    expect(valorVemDaTransacao("LoteListadoVenda", null)).toBe(false);
   });
 });

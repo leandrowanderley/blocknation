@@ -17,3 +17,19 @@ export function encurtarEndereco(endereco: string): string {
 export function nomeFaccao(faccao: number): string {
   return NOMES_FACCAO[faccao] ?? `Facção ${faccao}`;
 }
+
+export function formatarMultiplicador(bps: number): string {
+  return `${(bps / 10000).toFixed(1).replace(".", ",")}x`;
+}
+
+export function dominio(link: string): string {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return link;
+  }
+}
+
+export function nomeCurtoFaccao(faccao: number): string {
+  return nomeFaccao(faccao).replace(/^Facção /, "");
+}

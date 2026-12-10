@@ -62,3 +62,11 @@ export function primeiraOcupada(area: Retangulo, mapa: readonly unknown[]): Celu
   }
   return null;
 }
+
+export const MENSAGEM_AREA_OCUPADA = "A área tem células com dono. Para comprar um lote à venda, abra o lote.";
+
+export function problemaDaSelecao(area: Retangulo, mapa: readonly unknown[]): string | null {
+  if (area.w > LADO_MAXIMO || area.h > LADO_MAXIMO) return `Cada lado pode ter no máximo ${LADO_MAXIMO} células.`;
+  if (primeiraOcupada(area, mapa)) return MENSAGEM_AREA_OCUPADA;
+  return null;
+}
