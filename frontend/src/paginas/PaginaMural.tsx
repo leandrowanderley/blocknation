@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Feed } from "../components/Feed/Feed";
+import { ModalLote } from "../components/Lote/ModalLote";
 import { MinhaConta } from "../components/MinhaConta/MinhaConta";
 import { Mural } from "../components/Mural/Mural";
 import { PainelContextual } from "../components/PainelContextual/PainelContextual";
@@ -39,9 +40,10 @@ export function PaginaMural() {
         aoSelecionar={selecionarArea}
         aoSelecionarLote={selecionarLote}
       />
+      {loteSelecionado !== null && <ModalLote key={loteSelecionado} tokenId={loteSelecionado} aoFechar={limpar} />}
       <div className="layout">
         <div className="area-mural">
-          <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
+          <PainelContextual selecao={selecao} loteSelecionado={null} aoLimpar={limpar} />
         </div>
         <aside className="area-lateral">
           <Placar />

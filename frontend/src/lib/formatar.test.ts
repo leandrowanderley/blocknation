@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { encurtarEndereco, formatarEth, formatarMultiplicador, nomeFaccao } from "./formatar";
+import { dominio, encurtarEndereco, formatarEth, formatarMultiplicador, nomeCurtoFaccao, nomeFaccao } from "./formatar";
 
 describe("formatarEth", () => {
   it("usa vírgula decimal e corta em 4 casas sem arredondar", () => {
@@ -53,5 +53,22 @@ describe("formatarMultiplicador", () => {
     expect(formatarMultiplicador(10000)).toBe("1,0x");
     expect(formatarMultiplicador(23000)).toBe("2,3x");
     expect(formatarMultiplicador(30000)).toBe("3,0x");
+  });
+});
+
+describe("dominio", () => {
+  it("tira o protocolo, o www e o caminho", () => {
+    expect(dominio("https://www.google.com/busca?q=1")).toBe("google.com");
+    expect(dominio("https://ficafrio.com.br")).toBe("ficafrio.com.br");
+  });
+
+  it("texto que não é URL volta como está", () => {
+    expect(dominio("sem link")).toBe("sem link");
+  });
+});
+
+describe("nomeCurtoFaccao", () => {
+  it("só a cor", () => {
+    expect(nomeCurtoFaccao(2)).toBe("Azul");
   });
 });
