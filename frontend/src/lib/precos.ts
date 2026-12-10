@@ -43,3 +43,20 @@ export function previaConquista(
   const detentor = (base * 90n) / 100n;
   return { base, total, imposto, detentor, tesouro: total - detentor };
 }
+
+export type LinhaZona = { zona: number; celulas: number; multiplicador: number; subtotal: bigint };
+
+export function precoPorZona(area: Retangulo, multiplicadores: readonly number[]): LinhaZona[] {
+  const linhas = new Map<number, LinhaZona>();
+  for (let y = area.y; y < area.y + area.h; y++) {
+    for (let x = area.x; x < area.x + area.w; x++) {
+      const zona = zonaDaCelula(x, y);
+      const multiplicador = multiplicadores[zona];
+      const linha = linhas.get(zona) ?? { zona, celulas: 0, multiplicador, subtotal: 0n };
+      linha.celulas += 1;
+      linha.subtotal += (PRECO_BASE_CELULA * BigInt(multiplicador)) / 10000n;
+      linhas.set(zona, linha);
+    }
+  }
+  return [...linhas.values()].sort((a, b) => a.zona - b.zona);
+}

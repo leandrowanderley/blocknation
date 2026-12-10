@@ -5,10 +5,9 @@ import { escalaCalor } from "../../lib/camadas";
 import {
   celulaNoPonto,
   GRID,
-  limitarArraste,
   limitarAoGrid,
   mapaDeCelulas,
-  primeiraOcupada,
+  problemaDaSelecao,
   retanguloEntre,
   type Celula,
   type Retangulo,
@@ -55,7 +54,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
   const sobMouse = celula ? mapa[celula.y * GRID + celula.x] : null;
   const hover = arraste || !celula ? null : { area: sobMouse ?? { ...celula, w: 1, h: 1 }, lote: !!sobMouse };
   const area = arraste ? retanguloEntre(arraste.inicio, arraste.fim) : selecao;
-  const valida = area ? primeiraOcupada(area, mapa) === null : true;
+  const valida = area ? problemaDaSelecao(area, mapa) === null : true;
   const selecionado = loteSelecionado !== null ? (lotes.find((l) => l.tokenId === loteSelecionado) ?? null) : null;
 
   useEffect(() => {
@@ -101,7 +100,7 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
 
   function arrastarSelecao(p: Ponto) {
     if (!arraste) return;
-    const fim = limitarArraste(arraste.inicio, limitarAoGrid(p.x, p.y, LADO));
+    const fim = limitarAoGrid(p.x, p.y, LADO);
     if (fim.x !== arraste.fim.x || fim.y !== arraste.fim.y) setArraste({ ...arraste, fim });
   }
 

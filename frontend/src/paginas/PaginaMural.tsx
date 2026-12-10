@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { PainelCompra } from "../components/CompraArea/PainelCompra";
 import { Feed } from "../components/Feed/Feed";
 import { ModalLote } from "../components/Lote/ModalLote";
 import { MinhaConta } from "../components/MinhaConta/MinhaConta";
 import { Mural } from "../components/Mural/Mural";
-import { PainelContextual } from "../components/PainelContextual/PainelContextual";
 import { Placar } from "../components/Placar/Placar";
 import type { Retangulo } from "../lib/mural";
 
@@ -34,17 +34,24 @@ export function PaginaMural() {
 
   return (
     <main>
-      <Mural
-        selecao={selecao}
-        loteSelecionado={loteSelecionado}
-        aoSelecionar={selecionarArea}
-        aoSelecionarLote={selecionarLote}
-      />
+      <div className="area-palco">
+        <Mural
+          selecao={selecao}
+          loteSelecionado={loteSelecionado}
+          aoSelecionar={selecionarArea}
+          aoSelecionarLote={selecionarLote}
+        />
+        {selecao && (
+          <PainelCompra
+            key={`${selecao.x},${selecao.y},${selecao.w},${selecao.h}`}
+            area={selecao}
+            aoFechar={limpar}
+            aoConcluir={(tokenId) => (tokenId ? selecionarLote(tokenId) : limpar())}
+          />
+        )}
+      </div>
       {loteSelecionado !== null && <ModalLote key={loteSelecionado} tokenId={loteSelecionado} aoFechar={limpar} />}
       <div className="layout">
-        <div className="area-mural">
-          <PainelContextual selecao={selecao} loteSelecionado={null} aoLimpar={limpar} />
-        </div>
         <aside className="area-lateral">
           <Placar />
           <MinhaConta aoSelecionarLote={selecionarLote} />
