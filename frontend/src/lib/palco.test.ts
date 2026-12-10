@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { CELULA_PX, centralizar, dentroDoMural, LADO_MURAL, limitarDeslocamento, MARGEM_PALCO } from "./palco";
+import {
+  ajustarAoTamanho,
+  CELULA_PX,
+  centralizar,
+  dentroDoMural,
+  LADO_MURAL,
+  limitarDeslocamento,
+  MARGEM_PALCO,
+} from "./palco";
 
 const larga = { largura: 1440, altura: 844 };
 
@@ -54,5 +62,26 @@ describe("dentroDoMural", () => {
     expect(dentroDoMural({ x: 899.9, y: 450 })).toBe(true);
     expect(dentroDoMural({ x: 900, y: 450 })).toBe(false);
     expect(dentroDoMural({ x: -1, y: 10 })).toBe(false);
+  });
+});
+
+describe("ajustarAoTamanho", () => {
+  it("na abertura centraliza nos dois eixos: palco de 844 px dá Y = -28", () => {
+    expect(ajustarAoTamanho(null, larga, false)).toEqual({ x: 270, y: -28 });
+  });
+
+  it("uma medida provisória não deixa o mural preso no topo", () => {
+    const provisorio = ajustarAoTamanho(null, { largura: 1440, altura: 900 }, false);
+    expect(provisorio.y).toBe(0);
+    expect(ajustarAoTamanho(provisorio, larga, false)).toEqual({ x: 270, y: -28 });
+  });
+
+  it("ao redimensionar sem o usuário ter movido, continua centralizado", () => {
+    expect(ajustarAoTamanho({ x: 270, y: -28 }, { largura: 1280, altura: 664 }, false)).toEqual({ x: 190, y: -118 });
+  });
+
+  it("depois que o usuário moveu, só respeita os limites", () => {
+    expect(ajustarAoTamanho({ x: 100, y: -50 }, larga, true)).toEqual({ x: 100, y: -50 });
+    expect(ajustarAoTamanho({ x: 100, y: -9999 }, larga, true)).toEqual({ x: 100, y: 844 - 900 - MARGEM_PALCO });
   });
 });

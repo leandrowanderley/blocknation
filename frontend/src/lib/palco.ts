@@ -27,3 +27,8 @@ export function limitarDeslocamento(desloc: Ponto, vista: Tamanho, lado = LADO_M
 export function dentroDoMural(p: Ponto, lado = LADO_MURAL): boolean {
   return p.x >= 0 && p.y >= 0 && p.x < lado && p.y < lado;
 }
+
+export function ajustarAoTamanho(desloc: Ponto | null, vista: Tamanho, movidoPeloUsuario: boolean): Ponto {
+  if (!desloc || !movidoPeloUsuario) return centralizar(vista);
+  return limitarDeslocamento(desloc, vista);
+}

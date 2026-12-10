@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ajustarAoTamanho,
   centralizar,
   dentroDoMural,
   LADO_MURAL,
@@ -77,20 +78,25 @@ export function Palco(props: Props) {
   const [espaco, setEspaco] = useState(false);
   const [movendo, setMovendo] = useState(false);
   const [dica, setDica] = useState(() => !dicaJaVista());
-  const atual = useRef({ desloc, tamanho });
+  const [movido, setMovido] = useState(false);
+  const atual = useRef({ desloc, tamanho, movido });
 
   useLayoutEffect(() => {
-    atual.current = { desloc, tamanho };
+    atual.current = { desloc, tamanho, movido };
   });
 
   useLayoutEffect(() => {
     const elemento = palco.current;
     if (!elemento) return;
-    const observador = new ResizeObserver(([entrada]) => {
-      const vista = { largura: entrada.contentRect.width, altura: entrada.contentRect.height };
+    const medir = () => {
+      const caixa = elemento.getBoundingClientRect();
+      if (caixa.width === 0 || caixa.height === 0) return;
+      const vista = { largura: caixa.width, altura: caixa.height };
       setTamanho(vista);
-      setDesloc((d) => (d ? limitarDeslocamento(d, vista) : centralizar(vista)));
-    });
+      setDesloc((d) => ajustarAoTamanho(d, vista, atual.current.movido));
+    };
+    medir();
+    const observador = new ResizeObserver(medir);
     observador.observe(elemento);
     return () => observador.disconnect();
   }, []);
@@ -111,6 +117,8 @@ export function Palco(props: Props) {
     const limitado = limitarDeslocamento(novo, vista);
     if (limitado.x === antes.x && limitado.y === antes.y) return null;
     atual.current.desloc = limitado;
+    atual.current.movido = true;
+    setMovido(true);
     setDesloc(limitado);
     marcarMovido();
     return limitado;
@@ -255,13 +263,14 @@ export function Palco(props: Props) {
       evento.preventDefault();
       const passo = evento.shiftKey ? PASSO_TECLADO * 4 : PASSO_TECLADO;
       moverPara({ x: d.x + seta.x * passo, y: d.y + seta.y * passo });
-    } else if (evento.key === "c" && atual.current.tamanho) {
-      moverPara(centralizar(atual.current.tamanho));
+    } else if (evento.key === "c") {
+      centralizarPalco();
     }
   }
 
   function centralizarPalco() {
     if (!tamanho) return;
+    setMovido(false);
     setDesloc(centralizar(tamanho));
     marcarMovido();
   }
