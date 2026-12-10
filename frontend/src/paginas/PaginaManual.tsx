@@ -48,7 +48,7 @@ const SECOES: Secao[] = [
           com o preço por zona e o total confirmado pelo contrato.
         </p>
         <p>
-          Informe o endereço da imagem (a prévia já sai pixelada no tamanho da área), escolha a facção da bandeira
+          Informe o endereço da imagem (a prévia mostra como ela fica na área), escolha a facção da bandeira
           inicial e o link do anunciante, que precisa começar com https://. O lote vira um NFT na sua carteira.
         </p>
         <p>Se a área tiver células com dono, ela fica inválida. Para comprar um lote à venda, abra o lote.</p>

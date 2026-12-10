@@ -125,7 +125,6 @@
   height: 40px;
   object-fit: cover;
   border-radius: 4px;
-  image-rendering: pixelated;
 }
 
 .dica-lote-numero {
