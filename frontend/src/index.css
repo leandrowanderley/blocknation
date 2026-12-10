@@ -1,7 +1,35 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   padding: 1rem;
-  font-family: system-ui, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+}
+
+.num {
+  font-family: var(--fonte-numeros);
+  font-variant-numeric: tabular-nums;
 }
 
 .cabecalho {
@@ -74,11 +102,11 @@ dd,
 }
 
 .erro {
-  color: var(--cor-erro);
+  color: var(--erro);
 }
 
 .sucesso {
-  color: var(--cor-sucesso);
+  color: var(--sucesso);
 }
 
 .mural-canvas {
