@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { formatarEth, nomeCurtoFaccao, nomeFaccao } from "../../lib/formatar";
+import { emHegemonia } from "../../lib/precos";
 import { aguardar, useTransacao } from "../../state/useTransacao";
 import { usePrecoConquista } from "../../state/usePrecoConquista";
 import { useWeb3 } from "../../state/useWeb3";
 import type { Lote } from "../../web3/leitura";
 import { AcaoCarteira } from "../comum/AcaoCarteira";
+import { OpcaoFaccao } from "../comum/OpcaoFaccao";
 import { Status } from "../comum/Status";
 import { Botao } from "../ui/Botao";
-import { FormaFaccao } from "../ui/FormaFaccao";
 import { Segmentado } from "../ui/Segmentado";
 
 export function Conquista({ lote }: { lote: Lote }) {
@@ -40,12 +41,7 @@ export function Conquista({ lote }: { lote: Lote }) {
         aoMudar={setEscolha}
         opcoes={[1, 2, 3].map((f) => ({
           valor: f,
-          rotulo: (
-            <>
-              <FormaFaccao faccao={f} />
-              {nomeCurtoFaccao(f)}
-            </>
-          ),
+          rotulo: <OpcaoFaccao faccao={f} hegemonia={!!jogo && emHegemonia(f, jogo.placar, jogo.totalOcupado)} />,
           desabilitado: f === lote.faccao || enviando,
           titulo: f === lote.faccao ? "Facção atual do lote" : undefined,
         }))}

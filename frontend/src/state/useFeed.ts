@@ -5,6 +5,7 @@ import {
   classificarEvento,
   descreverEvento,
   juntarEventos,
+  valorVemDaTransacao,
   type ClassificacaoEvento,
   type DescricaoEvento,
 } from "../lib/feed";
@@ -31,9 +32,13 @@ async function lerEventos(de: number, ate: number): Promise<ItemFeed[]> {
       if (!horas.has(log.blockNumber)) {
         horas.set(log.blockNumber, (await provedorLeitura.getBlock(log.blockNumber))?.timestamp ?? 0);
       }
+      const valor = valorVemDaTransacao(log.eventName, classificacao.valor)
+        ? ((await provedorLeitura.getTransaction(log.transactionHash))?.value ?? null)
+        : classificacao.valor;
       itens.push({
         ...descricao,
         ...classificacao,
+        valor,
         id: `${log.blockNumber}-${log.index}`,
         bloco: log.blockNumber,
         hora: horas.get(log.blockNumber)!,

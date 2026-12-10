@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { formatarEth, formatarMultiplicador, nomeCurtoFaccao, nomeFaccao } from "../../lib/formatar";
+import { formatarEth, formatarMultiplicador, nomeFaccao } from "../../lib/formatar";
 import { mapaDeCelulas, problemaDaSelecao, type Retangulo } from "../../lib/mural";
 import { emHegemonia, precoPorZona } from "../../lib/precos";
 import { erroImagem, erroLink } from "../../lib/validacao";
@@ -7,9 +7,9 @@ import { usePrecoMint } from "../../state/usePrecoMint";
 import { aguardar, useTransacao } from "../../state/useTransacao";
 import { useWeb3 } from "../../state/useWeb3";
 import { AcaoCarteira } from "../comum/AcaoCarteira";
+import { OpcaoFaccao } from "../comum/OpcaoFaccao";
 import { Status } from "../comum/Status";
 import { Botao } from "../ui/Botao";
-import { FormaFaccao } from "../ui/FormaFaccao";
 import { PainelFlutuante } from "../ui/PainelFlutuante";
 import { Segmentado } from "../ui/Segmentado";
 import { PreviaPixelada } from "./PreviaPixelada";
@@ -140,10 +140,7 @@ export function PainelCompra({ area, aoFechar, aoConcluir }: Props) {
               opcoes={[1, 2, 3].map((f) => ({
                 valor: f,
                 rotulo: (
-                  <>
-                    <FormaFaccao faccao={f} />
-                    {nomeCurtoFaccao(f)}
-                  </>
+                  <OpcaoFaccao faccao={f} hegemonia={!!jogo && emHegemonia(f, jogo.placar, jogo.totalOcupado)} />
                 ),
                 desabilitado: enviando,
               }))}

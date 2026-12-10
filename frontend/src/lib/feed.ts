@@ -111,3 +111,9 @@ export function juntarEventos<T>(antigos: readonly T[], novosEmOrdem: readonly T
   const maisRecentesPrimeiro = [...novosEmOrdem].reverse();
   return [...maisRecentesPrimeiro, ...antigos].slice(0, maximo);
 }
+
+const VALOR_NA_TRANSACAO = new Set(["LoteMintado", "BandeiraConquistada"]);
+
+export function valorVemDaTransacao(nome: string, valor: bigint | null): boolean {
+  return valor === null && VALOR_NA_TRANSACAO.has(nome);
+}
