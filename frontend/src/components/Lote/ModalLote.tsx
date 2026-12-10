@@ -5,7 +5,10 @@ import { useWeb3 } from "../../state/useWeb3";
 import { Botao } from "../ui/Botao";
 import { FormaFaccao } from "../ui/FormaFaccao";
 import { Modal } from "../ui/Modal";
+import { CompraNFT } from "./CompraNFT";
 import { Conquista } from "./Conquista";
+import { EditarArte } from "./EditarArte";
+import { VendaNFT } from "./VendaNFT";
 import "./Lote.css";
 
 function mesmoEndereco(a: string | null, b: string) {
@@ -38,6 +41,7 @@ export function ModalLote({ tokenId, aoFechar }: { tokenId: number; aoFechar: ()
 
   const oculto = LOTES_OCULTOS.includes(lote.tokenId);
   const linkSeguro = lote.linkUrl.startsWith("https://");
+  const souDono = mesmoEndereco(conta, lote.dono);
 
   return (
     <Modal rotulo={`Lote #${lote.tokenId}`} aoFechar={aoFechar}>
@@ -108,6 +112,9 @@ export function ModalLote({ tokenId, aoFechar }: { tokenId: number; aoFechar: ()
 
       <div className="lote-acoes">
         <Conquista lote={lote} />
+        {!souDono && lote.precoVenda > 0n && <CompraNFT lote={lote} />}
+        {souDono && <VendaNFT lote={lote} />}
+        {souDono && <EditarArte lote={lote} />}
       </div>
 
       <footer className="lote-rodape">
