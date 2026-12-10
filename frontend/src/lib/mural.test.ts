@@ -5,8 +5,10 @@ import {
   GRID,
   limitarAoGrid,
   limitarArraste,
+  MENSAGEM_AREA_OCUPADA,
   mapaDeCelulas,
   primeiraOcupada,
+  problemaDaSelecao,
   retanguloEntre,
 } from "./mural";
 
@@ -83,5 +85,24 @@ describe("seleção por arraste", () => {
     const mapa = mapaDeCelulas([{ tokenId: 1, x: 3, y: 2, w: 2, h: 2 }]);
     expect(primeiraOcupada({ x: 0, y: 0, w: 2, h: 2 }, mapa)).toBeNull();
     expect(primeiraOcupada({ x: 2, y: 1, w: 3, h: 3 }, mapa)).toEqual({ x: 3, y: 2 });
+  });
+});
+
+describe("problemaDaSelecao", () => {
+  const mapa = mapaDeCelulas([{ tokenId: 1, x: 5, y: 5, w: 2, h: 2 }]);
+
+  it("área livre com até 10 de lado é válida", () => {
+    expect(problemaDaSelecao({ x: 0, y: 0, w: 10, h: 4 }, mapa)).toBeNull();
+    expect(problemaDaSelecao({ x: 10, y: 10, w: 10, h: 10 }, mapa)).toBeNull();
+  });
+
+  it("célula com dono deixa a área inválida, com a mensagem de abrir o lote", () => {
+    expect(problemaDaSelecao({ x: 4, y: 4, w: 2, h: 2 }, mapa)).toBe(MENSAGEM_AREA_OCUPADA);
+    expect(MENSAGEM_AREA_OCUPADA).toBe("A área tem células com dono. Para comprar um lote à venda, abra o lote.");
+  });
+
+  it("lado maior que 10 é inválido em qualquer direção", () => {
+    expect(problemaDaSelecao({ x: 0, y: 0, w: 11, h: 1 }, mapa)).toMatch(/no máximo 10/);
+    expect(problemaDaSelecao({ x: 0, y: 8, w: 1, h: 12 }, mapa)).toMatch(/no máximo 10/);
   });
 });

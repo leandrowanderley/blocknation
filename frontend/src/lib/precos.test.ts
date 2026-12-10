@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { emHegemonia, previaConquista, previaMint, zonaDaCelula } from "./precos";
+import { emHegemonia, menorConquista, precoPorZona, previaConquista, previaMint, zonaDaCelula } from "./precos";
 
 const umX = Array(25).fill(10000);
 
@@ -96,5 +96,38 @@ describe("previaConquista", () => {
       detentor: eth("0.0648"),
       tesouro: eth("0.0432"),
     });
+  });
+});
+
+describe("precoPorZona", () => {
+  it("agrupa as células por zona e soma com o multiplicador de cada uma", () => {
+    const mults = [...umX];
+    mults[0] = 20000;
+    mults[1] = 15000;
+    mults[5] = 30000;
+    const linhas = precoPorZona({ x: 3, y: 3, w: 2, h: 2 }, mults);
+    expect(linhas).toEqual([
+      { zona: 0, celulas: 1, multiplicador: 20000, subtotal: parseEther("0.02") },
+      { zona: 1, celulas: 1, multiplicador: 15000, subtotal: parseEther("0.015") },
+      { zona: 5, celulas: 1, multiplicador: 30000, subtotal: parseEther("0.03") },
+      { zona: 6, celulas: 1, multiplicador: 10000, subtotal: parseEther("0.01") },
+    ]);
+  });
+
+  it("a soma das zonas é a base do mint", () => {
+    const mults = umX.map((_, i) => 10000 + (i % 5) * 1000);
+    const area = { x: 2, y: 1, w: 9, h: 7 };
+    const soma = precoPorZona(area, mults).reduce((t, l) => t + l.subtotal, 0n);
+    expect(soma).toBe(previaMint(area, 1, mults, [0n, 0n, 0n, 0n], 0n).base);
+  });
+});
+
+describe("menorConquista", () => {
+  it("a facção sem imposto sai mais barata", () => {
+    expect(menorConquista(parseEther("0.06"), 2, [0n, 30n, 10n, 0n], 40n)).toBe(parseEther("0.072"));
+  });
+
+  it("ignora a facção atual do lote", () => {
+    expect(menorConquista(parseEther("0.06"), 3, [0n, 30n, 10n, 0n], 40n)).toBe(parseEther("0.072"));
   });
 });
