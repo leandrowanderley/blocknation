@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import "./components/ui/ui.css";
 import App from "./App.tsx";
@@ -13,7 +14,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LimiteDeErro>
       <Web3Provider>
-        <App />
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
       </Web3Provider>
     </LimiteDeErro>
   </StrictMode>,

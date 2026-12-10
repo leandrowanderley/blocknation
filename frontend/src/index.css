@@ -202,3 +202,8 @@ fieldset label {
   padding-left: 0.5rem;
   margin-bottom: 0.5rem;
 }
+
+.pagina {
+  max-width: 72rem;
+  margin: 0 auto;
+}
