@@ -26,6 +26,15 @@ a {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--amarelo);
+  outline-offset: 2px;
+}
+
+.palco:focus-visible {
+  outline-offset: -2px;
+}
+
 .num {
   font-family: var(--fonte-numeros);
   font-variant-numeric: tabular-nums;
@@ -213,4 +222,15 @@ fieldset label {
 
 #placar {
   scroll-margin-top: 72px;
+}
+
+@media (max-width: 720px) {
+  .abaixo-mural {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .pagina {
+    padding: 1rem 0.75rem 2rem;
+  }
 }

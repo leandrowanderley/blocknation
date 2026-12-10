@@ -1,0 +1,29 @@
+.avisos {
+  display: grid;
+  gap: 1px;
+  background: var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.625rem 1rem;
+  border-left: 3px solid var(--amarelo);
+  background: var(--superficie);
+  font-size: 0.875rem;
+}
+
+.aviso span {
+  color: var(--texto-suave);
+}
+
+.aviso-erro {
+  border-left-color: var(--erro);
+}
+
+.aviso-erro strong {
+  color: var(--erro);
+}

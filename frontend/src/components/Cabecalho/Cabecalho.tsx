@@ -25,7 +25,7 @@ function Rede() {
   return (
     <div className="rede" title={certa ? "Carteira na rede do jogo" : "Rede do jogo"}>
       <span className={certa ? "rede-bolinha rede-bolinha-certa" : "rede-bolinha"} aria-hidden="true" />
-      {nomeRede(CHAIN_ID)}
+      <span className="rede-nome">{nomeRede(CHAIN_ID)}</span>
     </div>
   );
 }

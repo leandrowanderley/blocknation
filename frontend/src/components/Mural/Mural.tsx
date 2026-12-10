@@ -33,7 +33,7 @@ type Props = {
 };
 
 export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote }: Props) {
-  const { lotes, jogo, conta } = useWeb3();
+  const { lotes, jogo, conta, erroLeitura, tipoErroLeitura } = useWeb3();
   const { configuracoes } = useConfiguracoes();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
@@ -129,19 +129,31 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
       aoPairar={pairar}
       cursor={sobMouse ? "pointer" : celula ? "crosshair" : undefined}
       controles={({ centralizar }) => (
-        <BarraCamadas
+        <>
+          {!jogo && (
+            <div className="palco-estado" role="status">
+              {tipoErroLeitura === "sem-no"
+                ? "Sem conexão com o nó."
+                : tipoErroLeitura
+                  ? (erroLeitura ?? "Contrato indisponível.")
+                  : "Carregando o mural..."}
+            </div>
+          )}
+          <BarraCamadas
           camada={camada}
           aoMudar={setCamada}
           aoCentralizar={centralizar}
           jogo={jogo}
           calorIndisponivel={indisponivel}
           janelaDias={mapaCalor?.janelaDias ?? 30}
-        />
+          />
+        </>
       )}
     >
       <canvas
         ref={canvas}
         className="mural-canvas"
+        role="img"
         style={{ width: LADO, height: LADO }}
         aria-label={`Mural de ${GRID} por ${GRID} células com ${lotes.length} lotes`}
       />

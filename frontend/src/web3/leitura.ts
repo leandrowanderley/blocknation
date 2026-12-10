@@ -58,18 +58,29 @@ export async function lerEstado(contrato: Contract): Promise<EstadoJogo> {
   };
 }
 
-export async function problemaDeLeitura(): Promise<string | null> {
+export type ProblemaLeitura = { tipo: "sem-contrato" | "sem-no" | "falha"; texto: string };
+
+export async function problemaDeLeitura(): Promise<ProblemaLeitura | null> {
   if (!DEPLOY) {
-    return `Nenhum contrato exportado para a rede ${nomeRede(CHAIN_ID)} (chainId ${CHAIN_ID}). Rode npm run deploy:local.`;
+    return {
+      tipo: "sem-contrato",
+      texto: `Nenhum contrato exportado para a rede ${nomeRede(CHAIN_ID)} (chainId ${CHAIN_ID}). Rode npm run deploy:local.`,
+    };
   }
   let codigo: string;
   try {
     codigo = await provedorLeitura.getCode(DEPLOY.endereco);
   } catch {
-    return `Não foi possível falar com o nó em ${RPC_URL}. Confira se ele está ligado (npm run node).`;
+    return {
+      tipo: "sem-no",
+      texto: `Não foi possível falar com o nó em ${RPC_URL}. Confira se ele está ligado (npm run node).`,
+    };
   }
   if (codigo === "0x") {
-    return `Não há contrato no endereço ${DEPLOY.endereco}. Se o nó foi reiniciado, rode npm run deploy:local.`;
+    return {
+      tipo: "sem-contrato",
+      texto: `Não há contrato no endereço ${DEPLOY.endereco}. Se o nó foi reiniciado, rode npm run deploy:local.`,
+    };
   }
   return null;
 }

@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as TeclaReact,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import {
   centralizar,
   dentroDoMural,
@@ -10,6 +18,13 @@ import {
 import "./Palco.css";
 
 const LIMIAR_ARRASTE = 5;
+const PASSO_TECLADO = 45;
+const SETAS: Record<string, Ponto> = {
+  ArrowLeft: { x: 1, y: 0 },
+  ArrowRight: { x: -1, y: 0 },
+  ArrowUp: { x: 0, y: 1 },
+  ArrowDown: { x: 0, y: -1 },
+};
 const TOQUE_LONGO_MS = 450;
 const CHAVE_DICA = "blocknation:dica-mover";
 
@@ -233,6 +248,19 @@ export function Palco(props: Props) {
     encerrar();
   }
 
+  function aoTeclar(evento: TeclaReact<HTMLDivElement>) {
+    const seta = SETAS[evento.key];
+    const d = atual.current.desloc;
+    if (evento.target !== evento.currentTarget || !d) return;
+    if (seta) {
+      evento.preventDefault();
+      const passo = evento.shiftKey ? PASSO_TECLADO * 4 : PASSO_TECLADO;
+      moverPara({ x: d.x + seta.x * passo, y: d.y + seta.y * passo });
+    } else if (evento.key === "c" && atual.current.tamanho) {
+      moverPara(centralizar(atual.current.tamanho));
+    }
+  }
+
   const classes = ["palco", espaco && "palco-espaco", movendo && "palco-movendo"].filter(Boolean).join(" ");
 
   return (
@@ -245,6 +273,10 @@ export function Palco(props: Props) {
       onPointerCancel={aoCancelar}
       onPointerLeave={() => !gesto.current && props.aoPairar(null)}
       onAuxClick={(e) => e.button === 1 && e.preventDefault()}
+      onKeyDown={aoTeclar}
+      tabIndex={0}
+      role="region"
+      aria-label="Palco do mural. Use as setas para mover e C para centralizar."
     >
       <div
         ref={mural}

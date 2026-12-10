@@ -6,7 +6,17 @@ import { Botao } from "../ui/Botao";
 export function AcaoCarteira({ children }: { children: ReactNode }) {
   const { carteira, conta, redeCorreta, conectar, trocarRede } = useWeb3();
 
-  if (!carteira) return <p className="nota">Instale a MetaMask para jogar.</p>;
+  if (!carteira) {
+    return (
+      <p className="nota">
+        Para jogar, instale a{" "}
+        <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">
+          MetaMask
+        </a>{" "}
+        e recarregue a página.
+      </p>
+    );
+  }
   if (!conta) {
     return (
       <Botao variante="principal" largo onClick={conectar}>

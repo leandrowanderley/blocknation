@@ -80,3 +80,21 @@
 a.botao {
   text-decoration: none;
 }
+
+@media (max-width: 640px) {
+  .cabecalho {
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .rede-nome,
+  .carteira-saldo {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .cabecalho-marca span {
+    display: none;
+  }
+}

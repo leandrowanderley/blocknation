@@ -10,6 +10,7 @@ import {
   provedorLeitura,
   type EstadoJogo,
   type Lote,
+  type ProblemaLeitura,
 } from "../web3/leitura";
 import { Web3Context, type Web3 } from "./useWeb3";
 
@@ -39,7 +40,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const [jogo, setJogo] = useState<EstadoJogo | null>(null);
   const [lotes, setLotes] = useState<Lote[]>([]);
   const ultimoBloco = useRef<number | null>(null);
-  const [erroLeitura, setErroLeitura] = useState<string | null>(null);
+  const [erroLeitura, setErroLeitura] = useState<ProblemaLeitura | null>(null);
   const [erroCarteira, setErroCarteira] = useState<string | null>(null);
   const [conectando, setConectando] = useState(false);
 
@@ -70,7 +71,10 @@ export function Web3Provider({ children }: { children: ReactNode }) {
       setASacar(pendente);
       setErroLeitura(null);
     } catch (erro) {
-      setErroLeitura(`Falha ao ler o contrato: ${erro instanceof Error ? erro.message : String(erro)}`);
+      setErroLeitura({
+        tipo: "falha",
+        texto: `Falha ao ler o contrato: ${erro instanceof Error ? erro.message : String(erro)}`,
+      });
     }
   }, [conta]);
 
@@ -141,7 +145,8 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     aSacar,
     jogo,
     lotes,
-    erroLeitura,
+    erroLeitura: erroLeitura?.texto ?? null,
+    tipoErroLeitura: erroLeitura?.tipo ?? null,
     erroCarteira,
     conectando,
     ehDono: !!conta && !!jogo && conta.toLowerCase() === jogo.dono.toLowerCase(),

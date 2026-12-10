@@ -75,3 +75,13 @@
   color: var(--texto);
   font-weight: 500;
 }
+
+@media (max-width: 720px) {
+  .manual-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manual-indice {
+    display: none;
+  }
+}
