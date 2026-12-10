@@ -11,12 +11,12 @@ function corDaBorda(reduzida: HTMLCanvasElement): string | null {
   }
 }
 
-export function pixelar(imagem: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
-  const chave = `${imagem.src}|${w}x${h}`;
+export function pixelar(imagem: HTMLImageElement, w: number, h: number, pixelsPorCelula?: number): HTMLCanvasElement {
+  const chave = `${imagem.src}|${w}x${h}|${pixelsPorCelula ?? "padrao"}`;
   const pronto = cache.get(chave);
   if (pronto) return pronto;
 
-  const { largura, altura } = tamanhoPixelado(w, h);
+  const { largura, altura } = tamanhoPixelado(w, h, pixelsPorCelula);
   const encaixe = encaixeInteiro(imagem.naturalWidth, imagem.naturalHeight, largura, altura) ?? {
     x: 0,
     y: 0,
@@ -28,6 +28,7 @@ export function pixelar(imagem: HTMLImageElement, w: number, h: number): HTMLCan
   reduzida.width = encaixe.largura;
   reduzida.height = encaixe.altura;
   const ctxReduzida = reduzida.getContext("2d")!;
+  ctxReduzida.imageSmoothingEnabled = true;
   ctxReduzida.imageSmoothingQuality = "high";
   ctxReduzida.drawImage(imagem, 0, 0, encaixe.largura, encaixe.altura);
 

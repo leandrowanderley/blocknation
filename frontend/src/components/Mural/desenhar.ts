@@ -135,9 +135,9 @@ export function desenharMural(ctx: CanvasRenderingContext2D, cena: CenaMural) {
       ctx.fillStyle = corFaccao[lote.faccao] ?? corMural.fundo;
       ctx.fillRect(x, y, w, h);
     } else if (!cena.ocultos.has(lote.tokenId) && imagem instanceof HTMLImageElement) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pixelar(imagem, lote.w, lote.h), x, y, w, h);
-      ctx.imageSmoothingEnabled = true;
+      const resolucao = Math.ceil(celula * (globalThis.devicePixelRatio || 1));
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(pixelar(imagem, lote.w, lote.h, resolucao), x, y, w, h);
     } else {
       substituto(ctx, lote, x, y, w, h, celula);
     }

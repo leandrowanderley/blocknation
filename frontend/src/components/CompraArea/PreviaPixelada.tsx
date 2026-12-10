@@ -19,12 +19,12 @@ export function PreviaPixelada({ src, w, h }: { src: string; w: number; h: numbe
       const proporcao = window.devicePixelRatio || 1;
       tela.current.width = largura * proporcao;
       tela.current.height = altura * proporcao;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pixelar(imagem, w, h), 0, 0, tela.current.width, tela.current.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(pixelar(imagem, w, h, Math.ceil(escala * proporcao)), 0, 0, tela.current.width, tela.current.height);
     };
     imagem.onerror = () => setFalhou(src);
     imagem.src = src;
-  }, [src, w, h, largura, altura]);
+  }, [src, w, h, largura, altura, escala]);
 
   if (falhou === src) return <p className="nota">A imagem não carregou. Confira o endereço.</p>;
   return (
@@ -32,7 +32,7 @@ export function PreviaPixelada({ src, w, h }: { src: string; w: number; h: numbe
       ref={tela}
       className="previa-pixelada"
       style={{ width: largura, height: altura }}
-      aria-label="Prévia pixelada da imagem no tamanho da área"
+      aria-label="Prévia da imagem no tamanho da área"
     />
   );
 }
