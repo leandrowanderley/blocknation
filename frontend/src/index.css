@@ -182,6 +182,12 @@ fieldset label {
   padding: 1.5rem 1rem 3rem;
 }
 
+.pagina h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
 .area-palco {
   position: relative;
 }

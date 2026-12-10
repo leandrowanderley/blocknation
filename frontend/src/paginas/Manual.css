@@ -1,0 +1,77 @@
+.manual-corpo {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.manual-indice {
+  position: sticky;
+  top: 72px;
+}
+
+.manual-indice ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-indice a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.manual-indice a:hover {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+.manual-secoes {
+  display: grid;
+  gap: 1rem;
+}
+
+.manual-secoes .cartao {
+  scroll-margin-top: 72px;
+}
+
+.manual-secoes .cartao-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.manual-numero {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.manual-secoes p,
+.manual-secoes li {
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.manual-secoes p {
+  margin: 0 0 0.75rem;
+}
+
+.manual-secoes p:last-child {
+  margin-bottom: 0;
+}
+
+.manual-secoes strong {
+  color: var(--texto);
+  font-weight: 500;
+}
