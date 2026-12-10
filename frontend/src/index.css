@@ -10,7 +10,6 @@ html {
 
 body {
   margin: 0;
-  padding: 1rem;
   background: var(--fundo);
   color: var(--texto);
   font-family: var(--fonte);
@@ -32,26 +31,9 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-
-.conta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  margin: 0;
-}
-
-.conta dd {
-  margin: 0 1rem 0 0;
-}
-
 .layout {
   display: grid;
+  padding: 1rem;
   grid-template-columns: minmax(0, 1fr) 20rem;
   grid-template-areas:
     "mural lateral"
@@ -76,11 +58,8 @@ a {
 }
 
 @media (max-width: 800px) {
-  body {
-    padding: 0.75rem;
-  }
-
   .layout {
+    padding: 0.75rem;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "mural"
@@ -206,4 +185,5 @@ fieldset label {
 .pagina {
   max-width: 72rem;
   margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
 }

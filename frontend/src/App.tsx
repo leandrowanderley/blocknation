@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Cabecalho } from "./components/Cabecalho/Cabecalho";
 import { PaginaAdmin } from "./paginas/PaginaAdmin";
@@ -7,11 +8,17 @@ import { PaginaMural } from "./paginas/PaginaMural";
 import { useWeb3 } from "./state/useWeb3";
 
 export default function App() {
-  const { erroLeitura } = useWeb3();
+  const { erroLeitura, erroCarteira } = useWeb3();
+  const [, setMenuAberto] = useState(false);
 
   return (
     <>
-      <Cabecalho />
+      <Cabecalho aoAbrirMenu={() => setMenuAberto(true)} />
+      {erroCarteira && (
+        <p className="erro" role="alert">
+          {erroCarteira}
+        </p>
+      )}
       {erroLeitura && (
         <p className="erro" role="alert">
           {erroLeitura}

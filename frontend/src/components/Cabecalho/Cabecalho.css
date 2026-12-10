@@ -1,0 +1,82 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 56px;
+  padding: 0 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linha);
+}
+
+.cabecalho-menu {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.cabecalho-menu:hover {
+  background: var(--superficie-2);
+}
+
+.cabecalho-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.cabecalho-direita {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.rede {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.rede-bolinha {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--texto-suave);
+}
+
+.rede-bolinha-certa {
+  background: var(--sucesso);
+}
+
+.rede-errada {
+  font-weight: 500;
+}
+
+.carteira {
+  gap: 0.75rem;
+}
+
+.carteira-saldo {
+  color: var(--texto-suave);
+}
+
+a.botao {
+  text-decoration: none;
+}
