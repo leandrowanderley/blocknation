@@ -2,57 +2,60 @@ import { nomeFaccao } from "../../lib/formatar";
 import { formatarPercentual, resumoPlacar } from "../../lib/placar";
 import { useWeb3 } from "../../state/useWeb3";
 import { corFaccao } from "../../tema";
-
-const TOTAL_CELULAS = 400n;
+import { Cartao } from "../ui/Cartao";
+import { Etiqueta } from "../ui/Etiqueta";
+import { FormaFaccao } from "../ui/FormaFaccao";
+import "./Placar.css";
 
 export function Placar() {
   const { jogo, erroLeitura } = useWeb3();
 
   if (!jogo) {
     return (
-      <section id="placar">
-        <h2>Placar</h2>
-        <p>{erroLeitura ? "Sem conexão com o contrato." : "Carregando..."}</p>
-      </section>
+      <Cartao titulo="Placar" id="placar" className="placar">
+        <p className="nota">{erroLeitura ? "Sem conexão com o contrato." : "Carregando..."}</p>
+      </Cartao>
     );
   }
 
   const { linhas, faltamParaImposto } = resumoPlacar(jogo.placar, jogo.totalOcupado);
-  const ocupacao = Number((jogo.totalOcupado * 1000n) / TOTAL_CELULAS) / 10;
-  let lider = "nenhuma (mapa vazio)";
-  if (jogo.lider !== 0) lider = nomeFaccao(jogo.lider);
-  else if (jogo.totalOcupado > 0n) lider = "nenhuma (empate no topo)";
 
   return (
-    <section id="placar">
-      <h2>Placar</h2>
-      <ul className="placar">
+    <Cartao
+      titulo="Placar"
+      id="placar"
+      className="placar"
+      acao={<span className="nota num">{jogo.totalOcupado.toString()}/400 células ocupadas</span>}
+    >
+      <div className="placar-barra" role="img" aria-label="Divisão das células ocupadas entre as facções">
+        {linhas.map((linha) => (
+          <span key={linha.faccao} style={{ width: `${linha.percentual}%`, background: corFaccao[linha.faccao] }} />
+        ))}
+        <span className="placar-metade" title="50%" />
+      </div>
+
+      <ul className="placar-faccoes">
         {linhas.map((linha) => (
           <li key={linha.faccao}>
-            <span style={{ color: corFaccao[linha.faccao] }}>{nomeFaccao(linha.faccao)}</span>:{" "}
-            {linha.celulas.toString()} células · {formatarPercentual(linha.percentual)}
-            <div className="barra" aria-hidden="true">
-              <div
-                className="barra-preenchida"
-                style={{ width: `${linha.percentual}%`, background: corFaccao[linha.faccao] }}
-              />
-              <div className="barra-metade" />
+            <div className="placar-nome">
+              <FormaFaccao faccao={linha.faccao} tamanho={12} />
+              {nomeFaccao(linha.faccao)}
             </div>
-            {linha.hegemonia && <p>Em hegemonia: paga +50% no mint e na conquista.</p>}
+            <div className="placar-percentual num">{formatarPercentual(linha.percentual)}</div>
+            <div className="nota num">{linha.celulas.toString()} células</div>
+            <div className="placar-etiquetas">
+              {jogo.lider === linha.faccao && <Etiqueta>Líder</Etiqueta>}
+              {linha.hegemonia && <Etiqueta tom="amarelo">Hegemonia +50%</Etiqueta>}
+            </div>
           </li>
         ))}
       </ul>
-      <p>Líder: {lider}</p>
-      <p>
-        Ocupado: {jogo.totalOcupado.toString()}/400 células ({formatarPercentual(ocupacao)} do mural)
+
+      <p className="nota">
+        {faltamParaImposto > 0n
+          ? `O imposto de hegemonia só vale com 40 células ocupadas. Faltam ${faltamParaImposto}.`
+          : "A facção com mais da metade das células ocupadas paga +50% no mint e na conquista."}
       </p>
-      {faltamParaImposto > 0n ? (
-        <p>
-          O imposto de hegemonia só vale com 40 células ocupadas. Faltam {faltamParaImposto.toString()}.
-        </p>
-      ) : (
-        <p>Hegemonia: a facção com mais da metade das células ocupadas paga +50%.</p>
-      )}
-    </section>
+    </Cartao>
   );
 }

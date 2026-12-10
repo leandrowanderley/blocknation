@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { AVenda } from "../components/AVenda/AVenda";
 import { PainelCompra } from "../components/CompraArea/PainelCompra";
 import { Feed } from "../components/Feed/Feed";
 import { ModalLote } from "../components/Lote/ModalLote";
-import { MinhaConta } from "../components/MinhaConta/MinhaConta";
 import { Mural } from "../components/Mural/Mural";
 import { Placar } from "../components/Placar/Placar";
+import { Saldo } from "../components/Saldo/Saldo";
 import type { Retangulo } from "../lib/mural";
 
 export function PaginaMural() {
@@ -51,14 +52,11 @@ export function PaginaMural() {
         )}
       </div>
       {loteSelecionado !== null && <ModalLote key={loteSelecionado} tokenId={loteSelecionado} aoFechar={limpar} />}
-      <div className="layout">
-        <aside className="area-lateral">
-          <Placar />
-          <MinhaConta aoSelecionarLote={selecionarLote} />
-        </aside>
-        <div className="area-extras">
-          <Feed aoSelecionarLote={selecionarLote} />
-        </div>
+      <div className="abaixo-mural">
+        <Saldo aoAbrirLote={selecionarLote} />
+        <Placar />
+        <AVenda aoAbrirLote={selecionarLote} />
+        <Feed aoSelecionarLote={selecionarLote} />
       </div>
     </main>
   );

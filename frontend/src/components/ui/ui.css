@@ -276,3 +276,34 @@
   font-size: 0.8125rem;
   color: var(--texto-suave);
 }
+
+.voce {
+  color: var(--texto-suave);
+}
+
+.preco-venda {
+  color: var(--amarelo);
+}
+
+.cartao-topo a {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.cartao-topo a:hover {
+  color: var(--texto);
+}
+
+.subtitulo {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.subtitulo .nota {
+  text-transform: none;
+  letter-spacing: 0;
+}

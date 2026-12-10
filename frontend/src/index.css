@@ -185,3 +185,21 @@ fieldset label {
 .area-palco {
   position: relative;
 }
+
+.abaixo-mural {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.abaixo-mural > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+#placar {
+  scroll-margin-top: 72px;
+}
