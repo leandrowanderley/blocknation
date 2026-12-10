@@ -152,11 +152,11 @@ export function PaginaHistorico() {
                           <span className="num">#{item.tokenId}</span>
                         </button>
                       ) : (
-                        <span className="nota">—</span>
+                        <span className="nota">-</span>
                       )}
                     </td>
                     <td className="historico-detalhe">{item.texto}</td>
-                    <td className="num direita">{item.valor !== null ? formatarEth(item.valor) : "—"}</td>
+                    <td className="num direita">{item.valor !== null ? formatarEth(item.valor) : "-"}</td>
                     <td>
                       <Transacao hash={item.hash} />
                     </td>
