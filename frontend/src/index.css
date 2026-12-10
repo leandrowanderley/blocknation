@@ -84,6 +84,11 @@ dd,
   color: var(--erro);
 }
 
+p.erro,
+p.sucesso {
+  font-size: 0.875rem;
+}
+
 .sucesso {
   color: var(--sucesso);
 }
