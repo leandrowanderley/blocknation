@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LOTES_OCULTOS } from "../../config/ocultos";
-import { encurtarEndereco, nomeFaccao } from "../../lib/formatar";
 import {
   celulaNoPonto,
   GRID,
@@ -12,9 +11,11 @@ import {
   type Celula,
   type Retangulo,
 } from "../../lib/mural";
-import { LADO_MURAL, type Ponto } from "../../lib/palco";
+import { CELULA_PX, LADO_MURAL, type Ponto } from "../../lib/palco";
+import { useConfiguracoes } from "../../state/configuracoes";
 import { useWeb3 } from "../../state/useWeb3";
 import { Botao } from "../ui/Botao";
+import { DicaLote } from "./DicaLote";
 import { desenharMural } from "./desenhar";
 import { Palco } from "./Palco";
 import { useImagens } from "./useImagens";
@@ -30,20 +31,25 @@ type Props = {
 };
 
 export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote }: Props) {
-  const { lotes, jogo, erroLeitura } = useWeb3();
+  const { lotes, jogo, conta } = useWeb3();
+  const { configuracoes } = useConfiguracoes();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [celula, setCelula] = useState<Celula | null>(null);
   const [arraste, setArraste] = useState<{ inicio: Celula; fim: Celula } | null>(null);
+  const [, setFontesProntas] = useState(false);
+
+  useEffect(() => {
+    document.fonts?.ready.then(() => setFontesProntas(true));
+  }, []);
 
   const mapa = useMemo(() => mapaDeCelulas(lotes), [lotes]);
   const enderecos = useMemo(() => lotes.map((l) => l.imageURI), [lotes]);
   const imagens = useImagens(enderecos);
   const sobMouse = celula ? mapa[celula.y * GRID + celula.x] : null;
-  const destaque = arraste ? null : (sobMouse ?? (celula ? { ...celula, w: 1, h: 1 } : null));
+  const hover = arraste || !celula ? null : { area: sobMouse ?? { ...celula, w: 1, h: 1 }, lote: !!sobMouse };
   const area = arraste ? retanguloEntre(arraste.inicio, arraste.fim) : selecao;
   const valida = area ? primeiraOcupada(area, mapa) === null : true;
-  const lote = loteSelecionado !== null ? lotes.find((l) => l.tokenId === loteSelecionado) : undefined;
-  const marcado = area ? { area, valida } : lote ? { area: lote, valida: true, soContorno: true } : null;
+  const selecionado = loteSelecionado !== null ? (lotes.find((l) => l.tokenId === loteSelecionado) ?? null) : null;
 
   useEffect(() => {
     const elemento = canvas.current;
@@ -53,7 +59,18 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
     elemento.width = LADO * escala;
     elemento.height = LADO * escala;
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    desenharMural(ctx, LADO, lotes, imagens, ocultos, destaque, marcado);
+    desenharMural(ctx, {
+      lado: LADO,
+      lotes,
+      imagens,
+      ocultos,
+      conta,
+      mostrarPrecos: configuracoes.mostrarPrecos,
+      destacarMeus: configuracoes.destacarMeus,
+      hover,
+      selecionado,
+      selecao: area ? { area, valida } : null,
+    });
   });
 
   const celulaEm = (p: Ponto) => celulaNoPonto(p.x, p.y, LADO);
@@ -89,17 +106,6 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
     if (clicado) aoSelecionarLote(clicado.tokenId);
   }
 
-  let info: string;
-  if (arraste && area) {
-    info = `Seleção ${area.w}×${area.h} em (${area.x}, ${area.y})${valida ? "" : " · sobrepõe outro lote"}`;
-  } else if (sobMouse) {
-    info = `Lote #${sobMouse.tokenId} · ${nomeFaccao(sobMouse.faccao)} · ${sobMouse.w}×${sobMouse.h} · dono ${encurtarEndereco(sobMouse.dono)}`;
-  } else if (celula) {
-    info = `Célula livre (${celula.x}, ${celula.y}) · arraste para selecionar uma área`;
-  } else {
-    info = jogo ? `${lotes.length} lotes no mural` : erroLeitura ? "Sem conexão com o contrato." : "Carregando o mural...";
-  }
-
   return (
     <Palco
       tipoDoPonto={(p) => (loteEm(p) ? "lote" : "livre")}
@@ -112,7 +118,6 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
       cursor={sobMouse ? "pointer" : celula ? "crosshair" : undefined}
       controles={({ centralizar }) => (
         <div className="palco-controles">
-          <span className="mural-info">{info}</span>
           <Botao onClick={centralizar}>Centralizar</Botao>
         </div>
       )}
@@ -123,6 +128,17 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
         style={{ width: LADO, height: LADO }}
         aria-label={`Mural de ${GRID} por ${GRID} células com ${lotes.length} lotes`}
       />
+      {sobMouse && celula && (
+        <DicaLote lote={sobMouse} celula={celula} jogo={jogo} oculto={ocultos.has(sobMouse.tokenId)} />
+      )}
+      {arraste && area && (
+        <span
+          className={valida ? "selecao-medida" : "selecao-medida selecao-medida-invalida"}
+          style={{ left: area.x * CELULA_PX, top: (area.y + area.h) * CELULA_PX + 6 }}
+        >
+          {area.w}×{area.h} · {area.w * area.h} células
+        </span>
+      )}
     </Palco>
   );
 }
