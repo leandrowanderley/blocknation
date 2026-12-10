@@ -89,16 +89,11 @@ p.sucesso {
 
 .abaixo-mural {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   max-width: 72rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
-}
-
-.abaixo-mural > :nth-child(n + 3) {
-  grid-column: 1 / -1;
 }
 
 #placar {
@@ -107,7 +102,6 @@ p.sucesso {
 
 @media (max-width: 720px) {
   .abaixo-mural {
-    grid-template-columns: minmax(0, 1fr);
     padding: 1rem 0.75rem 2rem;
   }
 
