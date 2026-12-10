@@ -12,7 +12,7 @@ function formatarHora(segundos: number): string {
 }
 
 export function Feed({ aoSelecionarLote }: { aoSelecionarLote: (tokenId: number) => void }) {
-  const itens = useFeed();
+  const { itens } = useFeed();
 
   return (
     <section>

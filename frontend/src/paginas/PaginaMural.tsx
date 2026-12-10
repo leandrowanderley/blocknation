@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AVenda } from "../components/AVenda/AVenda";
 import { PainelCompra } from "../components/CompraArea/PainelCompra";
-import { Feed } from "../components/Feed/Feed";
 import { ModalLote } from "../components/Lote/ModalLote";
 import { Mural } from "../components/Mural/Mural";
 import { Placar } from "../components/Placar/Placar";
@@ -56,7 +55,6 @@ export function PaginaMural() {
         <Saldo aoAbrirLote={selecionarLote} />
         <Placar />
         <AVenda aoAbrirLote={selecionarLote} />
-        <Feed aoSelecionarLote={selecionarLote} />
       </div>
     </main>
   );

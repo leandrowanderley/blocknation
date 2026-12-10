@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEther } from "ethers";
-import { descreverEvento } from "./feed";
+import { classificarEvento, descreverEvento } from "./feed";
 
 const ana = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const bruno = "0x90F79bf6EB2c4f870365E785982E1f101E93b906";
@@ -66,5 +66,32 @@ describe("descreverEvento", () => {
   it("ignora eventos do ERC-721", () => {
     expect(descreverEvento("Transfer", { from: ana, to: bruno, tokenId: 1n })).toBeNull();
     expect(descreverEvento("Approval", {})).toBeNull();
+  });
+});
+
+describe("classificarEvento", () => {
+  it("separa as categorias dos filtros do histórico", () => {
+    expect(classificarEvento("LoteMintado", { dono: ana })?.categoria).toBe("compras");
+    expect(classificarEvento("BandeiraConquistada", { atacante: bruno, valorPago: 5n })).toEqual({
+      categoria: "conquistas",
+      rotulo: "Conquista",
+      valor: 5n,
+      contas: [bruno.toLowerCase()],
+    });
+    expect(classificarEvento("LoteVendido", { antigoDono: ana, novoDono: bruno, preco: 7n })?.contas).toEqual([
+      ana.toLowerCase(),
+      bruno.toLowerCase(),
+    ]);
+    expect(classificarEvento("MultiplicadorAtualizado", { zonas: [], multiplicadores: [] })?.categoria).toBe("precos");
+    expect(classificarEvento("Saque", { quem: ana, valor: 3n })?.valor).toBe(3n);
+  });
+
+  it("listagem cancelada não tem valor", () => {
+    expect(classificarEvento("LoteListadoVenda", { precoVenda: 0n })).toMatchObject({ rotulo: "Saiu da venda", valor: null });
+    expect(classificarEvento("LoteListadoVenda", { precoVenda: 9n })).toMatchObject({ rotulo: "À venda", valor: 9n });
+  });
+
+  it("ignora eventos do ERC-721", () => {
+    expect(classificarEvento("Transfer", {})).toBeNull();
   });
 });

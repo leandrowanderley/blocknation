@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { EventLog } from "ethers";
 import { DEPLOY } from "../config";
-import { descreverEvento, type DescricaoEvento } from "../lib/feed";
+import { classificarEvento, descreverEvento, type ClassificacaoEvento, type DescricaoEvento } from "../lib/feed";
 import { contratoLeitura, provedorLeitura } from "../web3/leitura";
 
-export type ItemFeed = DescricaoEvento & { id: string; bloco: number; hora: number; hash: string };
+export type ItemFeed = DescricaoEvento & ClassificacaoEvento & { id: string; bloco: number; hora: number; hash: string };
 
 const INTERVALO_MS = 4000;
-const MAX_ITENS = 100;
+const MAX_ITENS = 1000;
 const BLOCOS_POR_CONSULTA = 1000;
 
 async function lerEventos(de: number, ate: number): Promise<ItemFeed[]> {
@@ -20,12 +20,14 @@ async function lerEventos(de: number, ate: number): Promise<ItemFeed[]> {
       if (!(log instanceof EventLog)) continue;
       const args = Object.fromEntries(log.fragment.inputs.map((input, i) => [input.name, log.args[i]]));
       const descricao = descreverEvento(log.eventName, args);
-      if (!descricao) continue;
+      const classificacao = classificarEvento(log.eventName, args);
+      if (!descricao || !classificacao) continue;
       if (!horas.has(log.blockNumber)) {
         horas.set(log.blockNumber, (await provedorLeitura.getBlock(log.blockNumber))?.timestamp ?? 0);
       }
       itens.push({
         ...descricao,
+        ...classificacao,
         id: `${log.blockNumber}-${log.index}`,
         bloco: log.blockNumber,
         hora: horas.get(log.blockNumber)!,
@@ -36,8 +38,9 @@ async function lerEventos(de: number, ate: number): Promise<ItemFeed[]> {
   return itens;
 }
 
-export function useFeed(): ItemFeed[] {
+export function useFeed(): { itens: ItemFeed[]; carregado: boolean } {
   const [itens, setItens] = useState<ItemFeed[]>([]);
+  const [carregado, setCarregado] = useState(false);
   const ultimo = useRef<{ numero: number; hash: string } | null>(null);
 
   useEffect(() => {
@@ -66,7 +69,10 @@ export function useFeed(): ItemFeed[] {
         ultimo.current = null;
         if (ativo) setItens([]);
       }
-      if (ativo) id = setTimeout(ciclo, INTERVALO_MS);
+      if (ativo) {
+        setCarregado(true);
+        id = setTimeout(ciclo, INTERVALO_MS);
+      }
     };
 
     id = setTimeout(ciclo, 0);
@@ -76,5 +82,5 @@ export function useFeed(): ItemFeed[] {
     };
   }, []);
 
-  return itens;
+  return { itens, carregado };
 }
