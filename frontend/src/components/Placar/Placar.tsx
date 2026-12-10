@@ -10,7 +10,7 @@ export function Placar() {
 
   if (!jogo) {
     return (
-      <section>
+      <section id="placar">
         <h2>Placar</h2>
         <p>{erroLeitura ? "Sem conexão com o contrato." : "Carregando..."}</p>
       </section>
@@ -24,7 +24,7 @@ export function Placar() {
   else if (jogo.totalOcupado > 0n) lider = "nenhuma (empate no topo)";
 
   return (
-    <section>
+    <section id="placar">
       <h2>Placar</h2>
       <ul className="placar">
         {linhas.map((linha) => (
