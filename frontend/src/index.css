@@ -40,43 +40,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.layout {
-  display: grid;
-  padding: 1rem;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  grid-template-areas:
-    "mural lateral"
-    "extras lateral";
-  align-items: start;
-  gap: 1rem;
-}
-
-.area-mural {
-  grid-area: mural;
-  min-width: 0;
-}
-
-.area-lateral {
-  grid-area: lateral;
-  min-width: 0;
-}
-
-.area-extras {
-  grid-area: extras;
-  min-width: 0;
-}
-
-@media (max-width: 800px) {
-  .layout {
-    padding: 0.75rem;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "mural"
-      "lateral"
-      "extras";
-  }
-}
-
 button,
 input {
   font: inherit;
@@ -84,8 +47,7 @@ input {
 }
 
 a,
-dd,
-.feed li {
+dd {
   overflow-wrap: anywhere;
 }
 
@@ -102,92 +64,11 @@ p.sucesso {
   color: var(--sucesso);
 }
 
-.mural-info {
-  padding: 0 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--texto-suave);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-form label {
-  display: block;
-  margin-top: 0.5rem;
-}
-
-form input:not([type="radio"]) {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-fieldset label {
-  display: inline;
-  margin-right: 0.75rem;
-}
-
 .previa-imagem {
   display: block;
   max-width: 100%;
   max-height: 6rem;
-  margin-top: 0.5rem;
-}
-
-.acoes {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.dados-lote {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.75rem;
-}
-
-.dados-lote dd {
-  margin: 0;
-}
-
-.placar {
-  list-style: none;
-  padding: 0;
-}
-
-.placar li {
-  margin-bottom: 0.75rem;
-}
-
-.barra {
-  position: relative;
-  height: 0.75rem;
-  border: 1px solid;
-}
-
-.barra-preenchida {
-  height: 100%;
-}
-
-.barra-metade {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: 50%;
-  border-left: 2px dashed;
-}
-
-.feed {
-  list-style: none;
-  padding: 0;
-  max-height: 24rem;
-  overflow-y: auto;
-}
-
-.feed li {
-  border-left: 4px solid transparent;
-  padding-left: 0.5rem;
-  margin-bottom: 0.5rem;
+  border-radius: 4px;
 }
 
 .pagina {

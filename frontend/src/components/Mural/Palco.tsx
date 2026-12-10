@@ -78,23 +78,22 @@ export function Palco(props: Props) {
   const [movendo, setMovendo] = useState(false);
   const [dica, setDica] = useState(() => !dicaJaVista());
   const atual = useRef({ desloc, tamanho });
-  atual.current = { desloc, tamanho };
+
+  useLayoutEffect(() => {
+    atual.current = { desloc, tamanho };
+  });
 
   useLayoutEffect(() => {
     const elemento = palco.current;
     if (!elemento) return;
     const observador = new ResizeObserver(([entrada]) => {
-      const { width, height } = entrada.contentRect;
-      setTamanho({ largura: width, altura: height });
+      const vista = { largura: entrada.contentRect.width, altura: entrada.contentRect.height };
+      setTamanho(vista);
+      setDesloc((d) => (d ? limitarDeslocamento(d, vista) : centralizar(vista)));
     });
     observador.observe(elemento);
     return () => observador.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (!tamanho) return;
-    setDesloc((d) => (d ? limitarDeslocamento(d, tamanho) : centralizar(tamanho)));
-  }, [tamanho]);
 
   function marcarMovido() {
     if (!dica) return;
@@ -261,6 +260,12 @@ export function Palco(props: Props) {
     }
   }
 
+  function centralizarPalco() {
+    if (!tamanho) return;
+    setDesloc(centralizar(tamanho));
+    marcarMovido();
+  }
+
   const classes = ["palco", espaco && "palco-espaco", movendo && "palco-movendo"].filter(Boolean).join(" ");
 
   return (
@@ -296,7 +301,7 @@ export function Palco(props: Props) {
           arraste para mover
         </p>
       )}
-      {props.controles?.({ centralizar: () => tamanho && moverPara(centralizar(tamanho)) })}
+      {props.controles?.({ centralizar: centralizarPalco })}
     </div>
   );
 }

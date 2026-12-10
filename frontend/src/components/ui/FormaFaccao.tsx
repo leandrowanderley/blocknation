@@ -1,7 +1,5 @@
 import { corFaccao } from "../../tema";
 
-export const SIMBOLO_FACCAO: Record<number, string> = { 1: "■", 2: "●", 3: "▲" };
-
 export function FormaFaccao({ faccao, tamanho = 10 }: { faccao: number; tamanho?: number }) {
   const cor = corFaccao[faccao];
   if (!cor) return null;

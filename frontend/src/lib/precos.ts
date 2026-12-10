@@ -60,3 +60,15 @@ export function precoPorZona(area: Retangulo, multiplicadores: readonly number[]
   }
   return [...linhas.values()].sort((a, b) => a.zona - b.zona);
 }
+
+export function menorConquista(
+  precoBandeira: bigint,
+  faccaoAtual: number,
+  placar: readonly bigint[],
+  totalOcupado: bigint,
+): bigint {
+  return [1, 2, 3]
+    .filter((f) => f !== faccaoAtual)
+    .map((f) => previaConquista(precoBandeira, f, placar, totalOcupado).total)
+    .reduce((menor, total) => (total < menor ? total : menor));
+}
