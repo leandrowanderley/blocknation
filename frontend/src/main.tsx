@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./components/ui/ui.css";
 import App from "./App.tsx";
 import { LimiteDeErro } from "./components/comum/LimiteDeErro";
 import { Web3Provider } from "./state/Web3Provider";
