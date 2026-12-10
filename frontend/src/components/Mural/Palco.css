@@ -1,0 +1,62 @@
+.palco {
+  position: relative;
+  height: calc(100vh - 56px);
+  height: calc(100dvh - 56px);
+  overflow: hidden;
+  background: var(--fundo);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.palco-espaco,
+.palco-espaco .palco-mural {
+  cursor: grab;
+}
+
+.palco-movendo,
+.palco-movendo .palco-mural {
+  cursor: grabbing;
+}
+
+.palco-mural {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.palco-dica {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
+.palco-controles {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.375rem;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.mural-canvas {
+  display: block;
+}

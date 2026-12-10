@@ -88,19 +88,13 @@ dd,
   color: var(--sucesso);
 }
 
-.mural-canvas {
-  display: block;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 1;
-}
-
 .mural-info {
-  min-height: 1.5em;
-}
-
-.mural-canvas {
-  touch-action: none;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 form label {

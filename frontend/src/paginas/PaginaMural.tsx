@@ -32,22 +32,24 @@ export function PaginaMural() {
   }
 
   return (
-    <main className="layout">
-      <div className="area-mural">
-        <Mural
-          selecao={selecao}
-          loteSelecionado={loteSelecionado}
-          aoSelecionar={selecionarArea}
-          aoSelecionarLote={selecionarLote}
-        />
-      </div>
-      <aside className="area-lateral">
-        <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
-        <Placar />
-        <MinhaConta aoSelecionarLote={selecionarLote} />
-      </aside>
-      <div className="area-extras">
-        <Feed aoSelecionarLote={selecionarLote} />
+    <main>
+      <Mural
+        selecao={selecao}
+        loteSelecionado={loteSelecionado}
+        aoSelecionar={selecionarArea}
+        aoSelecionarLote={selecionarLote}
+      />
+      <div className="layout">
+        <div className="area-mural">
+          <PainelContextual selecao={selecao} loteSelecionado={loteSelecionado} aoLimpar={limpar} />
+        </div>
+        <aside className="area-lateral">
+          <Placar />
+          <MinhaConta aoSelecionarLote={selecionarLote} />
+        </aside>
+        <div className="area-extras">
+          <Feed aoSelecionarLote={selecionarLote} />
+        </div>
       </div>
     </main>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LOTES_OCULTOS } from "../../config/ocultos";
 import { encurtarEndereco, nomeFaccao } from "../../lib/formatar";
 import {
@@ -12,11 +12,14 @@ import {
   type Celula,
   type Retangulo,
 } from "../../lib/mural";
+import { LADO_MURAL, type Ponto } from "../../lib/palco";
 import { useWeb3 } from "../../state/useWeb3";
+import { Botao } from "../ui/Botao";
 import { desenharMural } from "./desenhar";
+import { Palco } from "./Palco";
 import { useImagens } from "./useImagens";
 
-const LADO = 600;
+const LADO = LADO_MURAL;
 const ocultos = new Set(LOTES_OCULTOS);
 
 type Props = {
@@ -25,11 +28,6 @@ type Props = {
   aoSelecionar: (area: Retangulo | null) => void;
   aoSelecionarLote: (tokenId: number) => void;
 };
-
-function posicao(evento: PointerEvent<HTMLCanvasElement>) {
-  const caixa = evento.currentTarget.getBoundingClientRect();
-  return { px: evento.clientX - caixa.left, py: evento.clientY - caixa.top, largura: caixa.width };
-}
 
 export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote }: Props) {
   const { lotes, jogo, erroLeitura } = useWeb3();
@@ -58,68 +56,73 @@ export function Mural({ selecao, loteSelecionado, aoSelecionar, aoSelecionarLote
     desenharMural(ctx, LADO, lotes, imagens, ocultos, destaque, marcado);
   });
 
-  function aoPressionar(evento: PointerEvent<HTMLCanvasElement>) {
-    const { px, py, largura } = posicao(evento);
-    const inicio = celulaNoPonto(px, py, largura);
-    if (!inicio) return;
-    const clicado = mapa[inicio.y * GRID + inicio.x];
-    if (clicado) {
-      aoSelecionarLote(clicado.tokenId);
-      return;
-    }
-    evento.currentTarget.setPointerCapture(evento.pointerId);
-    setArraste({ inicio, fim: inicio });
-  }
+  const celulaEm = (p: Ponto) => celulaNoPonto(p.x, p.y, LADO);
+  const loteEm = (p: Ponto) => {
+    const c = celulaEm(p);
+    return c ? mapa[c.y * GRID + c.x] : null;
+  };
 
-  function aoMover(evento: PointerEvent<HTMLCanvasElement>) {
-    const { px, py, largura } = posicao(evento);
-    if (arraste) {
-      const fim = limitarArraste(arraste.inicio, limitarAoGrid(px, py, largura));
-      if (fim.x !== arraste.fim.x || fim.y !== arraste.fim.y) setArraste({ ...arraste, fim });
-      return;
-    }
-    const nova = celulaNoPonto(px, py, largura);
+  function pairar(p: Ponto | null) {
+    const nova = p ? celulaEm(p) : null;
     if (nova?.x !== celula?.x || nova?.y !== celula?.y) setCelula(nova);
   }
 
-  function aoSoltar() {
+  function iniciarSelecao(p: Ponto) {
+    const inicio = celulaEm(p);
+    if (inicio) setArraste({ inicio, fim: inicio });
+  }
+
+  function arrastarSelecao(p: Ponto) {
+    if (!arraste) return;
+    const fim = limitarArraste(arraste.inicio, limitarAoGrid(p.x, p.y, LADO));
+    if (fim.x !== arraste.fim.x || fim.y !== arraste.fim.y) setArraste({ ...arraste, fim });
+  }
+
+  function soltarSelecao() {
     if (!arraste) return;
     aoSelecionar(retanguloEntre(arraste.inicio, arraste.fim));
     setArraste(null);
   }
 
+  function clicar(p: Ponto) {
+    const clicado = loteEm(p);
+    if (clicado) aoSelecionarLote(clicado.tokenId);
+  }
+
+  let info: string;
+  if (arraste && area) {
+    info = `Seleção ${area.w}×${area.h} em (${area.x}, ${area.y})${valida ? "" : " · sobrepõe outro lote"}`;
+  } else if (sobMouse) {
+    info = `Lote #${sobMouse.tokenId} · ${nomeFaccao(sobMouse.faccao)} · ${sobMouse.w}×${sobMouse.h} · dono ${encurtarEndereco(sobMouse.dono)}`;
+  } else if (celula) {
+    info = `Célula livre (${celula.x}, ${celula.y}) · arraste para selecionar uma área`;
+  } else {
+    info = jogo ? `${lotes.length} lotes no mural` : erroLeitura ? "Sem conexão com o contrato." : "Carregando o mural...";
+  }
+
   return (
-    <section className="mural">
-      <h2>Mural</h2>
+    <Palco
+      tipoDoPonto={(p) => (loteEm(p) ? "lote" : "livre")}
+      aoIniciarSelecao={iniciarSelecao}
+      aoArrastarSelecao={arrastarSelecao}
+      aoSoltarSelecao={soltarSelecao}
+      aoCancelarSelecao={() => setArraste(null)}
+      aoClicar={clicar}
+      aoPairar={pairar}
+      cursor={sobMouse ? "pointer" : celula ? "crosshair" : undefined}
+      controles={({ centralizar }) => (
+        <div className="palco-controles">
+          <span className="mural-info">{info}</span>
+          <Botao onClick={centralizar}>Centralizar</Botao>
+        </div>
+      )}
+    >
       <canvas
         ref={canvas}
         className="mural-canvas"
+        style={{ width: LADO, height: LADO }}
         aria-label={`Mural de ${GRID} por ${GRID} células com ${lotes.length} lotes`}
-        onPointerDown={aoPressionar}
-        onPointerMove={aoMover}
-        onPointerUp={aoSoltar}
-        onPointerCancel={() => setArraste(null)}
-        onPointerLeave={() => setCelula(null)}
       />
-      <p className="mural-info">
-        {arraste && area ? (
-          <>
-            Seleção {area.w}×{area.h} em ({area.x}, {area.y}){!valida && " · sobrepõe outro lote"}
-          </>
-        ) : sobMouse ? (
-          <>
-            Lote #{sobMouse.tokenId} · {nomeFaccao(sobMouse.faccao)} · {sobMouse.w}×{sobMouse.h} em ({sobMouse.x},{" "}
-            {sobMouse.y}) · dono {encurtarEndereco(sobMouse.dono)}
-            {ocultos.has(sobMouse.tokenId) && " · imagem oculta"}
-          </>
-        ) : celula ? (
-          <>
-            Célula livre ({celula.x}, {celula.y}) · arraste para selecionar uma área
-          </>
-        ) : (
-          <>{jogo ? `${lotes.length} lotes no mural` : erroLeitura ? "Sem conexão com o contrato." : "Carregando o mural..."}</>
-        )}
-      </p>
-    </section>
+    </Palco>
   );
 }
