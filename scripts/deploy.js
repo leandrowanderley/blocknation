@@ -14,6 +14,7 @@ async function main() {
 
   const jogo = await hre.ethers.deployContract("PixelWarDomination");
   await jogo.waitForDeployment();
+  const recibo = await jogo.deploymentTransaction().wait();
   const endereco = await jogo.getAddress();
   console.log(`PixelWarDomination em: ${endereco}`);
 
@@ -24,7 +25,7 @@ async function main() {
     chainId: Number(chainId),
     endereco,
     owner: deployer.address,
-    bloco: jogo.deploymentTransaction()?.blockNumber ?? null,
+    bloco: recibo?.blockNumber ?? null,
     abi: artefato.abi,
   };
 
